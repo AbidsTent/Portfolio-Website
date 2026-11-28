@@ -1,6 +1,14 @@
 // Course details and credential URLs supplied by the portfolio owner.
-// Keep the data-engineering courses first in display order.
+// Array order sets the approved analytics and data-engineering course priority.
 export const certifications = [
+  {
+    id: 'advanced-power-bi-dax',
+    title: 'Advanced Power BI: DAX Language, Formulas, and Calculations',
+    issuer: 'LinkedIn Learning',
+    completedAt: '2026-11-22',
+    skills: ['Data Analysis', 'Data Analytics', 'Microsoft Power BI'],
+    credentialUrl: 'https://www.linkedin.com/learning/certificates/0de9357ee46fbb9e0ca77bf1ea17fd83415dc5a6dbbe8191c322e00b051a5928',
+  },
   {
     id: 'data-engineering-dbt',
     title: 'Data Engineering with dbt',
@@ -24,6 +32,14 @@ export const certifications = [
     completedAt: '2026-11-18',
     skills: ['PySpark', 'Data Engineering'],
     credentialUrl: 'https://www.linkedin.com/learning/certificates/8a8d5e7f6d5962d9ceaf5aa92c26e0cfc19a3826c6b11685d590d530c7217065',
+  },
+  {
+    id: 'learning-apache-airflow',
+    title: 'Learning Apache Airflow',
+    issuer: 'LinkedIn Learning',
+    completedAt: '2026-11-23',
+    skills: ['Apache Airflow', 'IT Automation'],
+    credentialUrl: 'https://www.linkedin.com/learning/certificates/ab5abd5c6256bd75e841e8f746ad202ca6b65baa162e59fdaf46c492c4cc98bc',
   },
   {
     id: 'learning-microsoft-fabric',

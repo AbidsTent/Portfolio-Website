@@ -6,6 +6,12 @@ import { skillGroups, skillQualifications } from '../src/content/skills.js';
 // Expected details from the owner's supplied completion certificates.
 const expected = [
   {
+    title: 'Advanced Power BI: DAX Language, Formulas, and Calculations',
+    completedAt: '2026-11-22',
+    skills: ['Data Analysis', 'Data Analytics', 'Microsoft Power BI'],
+    credentialUrl: 'https://www.linkedin.com/learning/certificates/0de9357ee46fbb9e0ca77bf1ea17fd83415dc5a6dbbe8191c322e00b051a5928',
+  },
+  {
     title: 'Data Engineering with dbt',
     completedAt: '2026-11-17',
     skills: ['Data Engineering', 'Data Build Tool (dbt)'],
@@ -22,6 +28,12 @@ const expected = [
     completedAt: '2026-11-18',
     skills: ['PySpark', 'Data Engineering'],
     credentialUrl: 'https://www.linkedin.com/learning/certificates/8a8d5e7f6d5962d9ceaf5aa92c26e0cfc19a3826c6b11685d590d530c7217065',
+  },
+  {
+    title: 'Learning Apache Airflow',
+    completedAt: '2026-11-23',
+    skills: ['Apache Airflow', 'IT Automation'],
+    credentialUrl: 'https://www.linkedin.com/learning/certificates/ab5abd5c6256bd75e841e8f746ad202ca6b65baa162e59fdaf46c492c4cc98bc',
   },
   {
     title: 'Learning Microsoft Fabric',
@@ -43,9 +55,11 @@ const expected = [
   },
 ];
 
-test('the six completion certificates have unique IDs and retain their priority order', () => {
-  assert.equal(certifications.length, 6);
-  assert.equal(new Set(certifications.map(course => course.id)).size, 6);
+test('the eight completion certificates have unique IDs, titles, and credentials in priority order', () => {
+  assert.equal(certifications.length, 8);
+  for (const key of ['id', 'title', 'credentialUrl']) {
+    assert.equal(new Set(certifications.map(course => course[key])).size, 8);
+  }
   assert.ok(certifications.every(course => typeof course.id === 'string' && course.id.length > 0));
   assert.deepEqual(certifications.map(course => course.title), expected.map(course => course.title));
 });
@@ -71,7 +85,7 @@ test('the six skill categories preserve the toolkit without duplicate entries', 
     { name: 'Languages', skills: ['SQL', 'Python', 'JavaScript'] },
     { name: 'Databases', skills: ['SQL Server', 'PostgreSQL', 'MongoDB'] },
     { name: 'Business Intelligence', skills: ['Power BI', 'DAX', 'Excel'] },
-    { name: 'Data Engineering', skills: ['ETL/ELT', 'Data Warehousing', 'Dimensional Modeling', 'PySpark', 'Spark SQL'] },
+    { name: 'Data Engineering', skills: ['ETL/ELT', 'Data Warehousing', 'Dimensional Modeling', 'PySpark', 'Spark SQL', 'Apache Airflow'] },
     { name: 'Cloud & Analytics Tools', skills: ['Databricks', 'dbt', 'Azure Data Factory', 'Microsoft Fabric'] },
     { name: 'Development & CI/CD', skills: ['Git', 'GitHub', 'React', 'Node.js', 'GitHub Actions'] },
   ]);
@@ -84,6 +98,7 @@ test('coursework and foundations stay qualified within the single skills grid', 
     PostgreSQL: 'Foundations',
     'ETL/ELT': 'ELT foundations',
     'Spark SQL': 'Foundations',
+    'Apache Airflow': 'Coursework',
     dbt: 'Coursework',
     'Azure Data Factory': 'Coursework',
     'Microsoft Fabric': 'Coursework',

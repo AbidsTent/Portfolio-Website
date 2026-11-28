@@ -66,7 +66,7 @@ test('completed courses render between skills and experience with safe credentia
   const section = home.slice(start, end);
   assert.match(section, /<h2[^>]*>Courses &amp; Certifications<\/h2>/);
   assert.match(section, /Course-completion certificates issued by LinkedIn Learning/);
-  assert.equal((section.match(/<article>/g) ?? []).length, 6);
+  assert.equal((section.match(/<article>/g) ?? []).length, 8);
   for (const course of certifications) {
     assert.ok(section.includes(`<h3>${course.title}</h3>`));
     assert.ok(section.includes(`dateTime="${course.completedAt}"`));
@@ -85,9 +85,9 @@ test('skills render six categories and accessible qualifications without redunda
   const headings = [...section.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]);
   assert.deepEqual(headings, ['Languages', 'Databases', 'Business Intelligence', 'Data Engineering', 'Cloud &amp; Analytics Tools', 'Development &amp; CI/CD']);
   const skills = [...section.matchAll(/<li>([^<]+)/g)].map(match => match[1]);
-  assert.equal(skills.length, 23);
+  assert.equal(skills.length, 24);
   assert.equal(new Set(skills).size, skills.length);
-  for (const skill of ['dbt', 'Azure Data Factory', 'Microsoft Fabric']) {
+  for (const skill of ['Apache Airflow', 'dbt', 'Azure Data Factory', 'Microsoft Fabric']) {
     assert.ok(section.includes(`<li>${skill}<span class="skill-qualification">Coursework</span></li>`));
   }
   assert.ok(section.includes('<li>ETL/ELT<span class="skill-qualification">ELT foundations</span></li>'));

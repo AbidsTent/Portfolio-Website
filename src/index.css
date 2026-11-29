@@ -745,6 +745,65 @@ main [id],
   font-size: 1.125rem;
 }
 
+.case-study-bullets,
+.case-study-resources,
+.case-study-related {
+  margin-top: 0.75rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+  color: theme('colors.text-secondary');
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.case-study-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.case-study-evidence a,
+.case-study-resources a,
+.case-study-related a {
+  color: theme('colors.accent');
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.case-study-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.case-study-metric {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: theme('colors.surface');
+  overflow-wrap: anywhere;
+}
+
+.case-study-metric dt,
+.case-study-metric-qualifier {
+  color: theme('colors.text-secondary');
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.case-study-metric-value {
+  margin-block: 0.5rem;
+  color: theme('colors.accent');
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
 .privacy-panel {
   padding-block: 1.25rem;
   padding-inline: var(--gutter);

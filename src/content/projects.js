@@ -481,37 +481,64 @@ const records = [
     status: 'Completed',
     githubUrl: legacyProjects.find(({ id }) => id === 1).github,
     caseStudy: {
+      executiveSummary: 'Finmate combines categorized expenses, budget summaries and investment records in a personal-finance dashboard. This completed academic team application connects a React frontend to an Express REST API and MongoDB persistence, with per-user Socket.IO notifications for expense changes.',
       sections: [
         {
-          title: 'Overview and objective',
-          body: 'Finmate brings categorized expenses, a saved budget, and investment records into one personal-finance dashboard. The academic team project connects data-entry workflows with summaries and charts so users can review their recorded spending and holdings.',
+          id: 'verified-contributions', kind: 'contributions', title: 'My verified contributions',
+          body: 'Repository commits under my account record these contributions within the academic team project:',
+          bullets: [
+            'Investment frontend (2120f72): added React investment forms, table and summary components, and updated the investment page and REST API client.',
+            'Investment backend (c19f4e2): added investment API routes and updated the Mongoose investment model and API mounting.',
+            'Expense notifications (cb8e0a8): added authenticated Socket.IO user rooms, expense-change events and the expense-page listener/reload flow.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['investment-frontend', 'investment-backend', 'expense-notifications'],
+        },
+        {
+          id: 'dashboard-and-budget', kind: 'results', title: 'Dashboard and budget',
+          body: 'The dashboard summarizes total expenses, subscriptions, category spending and investment cost basis. Remaining budget is the saved budget minus recorded expenses. Chart.js visualizations and category breakdowns help users review their recorded spending; the budget is saved in browser localStorage.',
           media: finmateDashboard,
         },
         {
-          title: 'Expense tracking and reporting',
-          body: 'Users can add, edit, and delete expenses with a title, category, amount, and date. The dashboard calculates spending totals, remaining budget, category breakdowns, and investment cost basis. The recording demonstrates expense changes updating across two open tabs; the source implements these notifications with Socket.IO.',
+          id: 'expense-management', kind: 'technicalImplementation', title: 'Expense management',
+          body: 'Users can add, edit and delete expenses with a title, category, amount and date. The expense page combines these records with spending totals, a category breakdown and the saved budget.',
           media: finmateExpenseEntry,
         },
         {
-          title: 'Investment records',
-          body: 'The walkthrough demonstrates adding, editing, and deleting holdings. Each record captures a ticker, shares, purchase price, and optional current price and purchase date. Portfolio value and profit/loss use the prices entered by the user.',
+          id: 'investment-records', kind: 'technicalImplementation', title: 'Investment records',
+          body: 'Users can add, edit and delete holdings with a ticker, shares, purchase price, and optional current price and purchase date. Summary/table components calculate cost basis, portfolio value and profit/loss. Portfolio value and profit/loss use the prices entered by the user.',
           media: finmateInvestmentEntry,
         },
         {
-          title: 'Frontend and backend architecture',
-          body: 'React Router connects the dashboard, expense, investment, login, and registration pages. The frontend calls an Express REST API. Source code implements JWT authentication, bcrypt password hashing, and user-scoped queries through Mongoose models for MongoDB.',
+          id: 'technical-architecture', kind: 'architecture', title: 'Technical architecture',
+          body: 'The React frontend calls an Express REST API. MongoDB/Mongoose persists expense and investment records. Source code implements JWT authentication, bcrypt password hashing and user-scoped queries. React Router connects dashboard, expense, investment and account pages.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['application-server'],
         },
         {
-          title: 'Persistence and demonstrated workflow',
-          body: 'The recorded local walkthrough shows login, account creation, expense updates, investment actions, and MongoDB Compass views of stored users and expenses. The source stores expense and investment records in MongoDB and keeps each user’s budget in browser localStorage.',
+          id: 'expense-notifications', kind: 'results', title: 'Expense notifications and demonstration',
+          body: 'Expense changes emit expense:changed events into authenticated, user-specific Socket.IO rooms. The expense-page listener reloads records after a change. The previously reviewed local walkthrough demonstrated login, account creation, expense/investment actions and expense updates across two open tabs.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['expense-notifications', 'application-server'],
         },
         {
-          title: 'Recorded contributions',
-          body: 'Repository commits under my account add the React investment forms, table, summary components and API client, update the investment API, and implement Socket.IO expense notifications. This work was part of the academic team project.',
+          id: 'scope-and-validation', kind: 'scope', title: 'Scope & Validation',
+          body: 'Completed refers to the academic team application demonstrated in the previously reviewed walkthrough. Investment prices are entered manually, and budgets remain browser-local. Broader individual feature ownership still needs confirmation; the listed commits do not establish ownership of account authentication or original expense CRUD. Public deployment and production security hardening require separate validation. The approved screenshots show an empty dashboard and blank forms, not financial outcomes.',
+        },
+      ],
+      resources: [
+        {
+          id: 'investment-frontend', label: 'Investment frontend contribution',
+          url: 'https://github.com/AbidsTent/finmate/commit/2120f72a7f4526da9b6a05b660f2ac01547bf5ad',
         },
         {
-          title: 'Academic scope and limitations',
-          body: 'Completion refers to the academic application demonstrated in the recording. Investment prices are entered manually, and budgets remain browser-local. The repository describes team collaboration; broader individual feature ownership still needs confirmation. Public deployment and production security hardening require separate validation.',
+          id: 'investment-backend', label: 'Investment backend contribution',
+          url: 'https://github.com/AbidsTent/finmate/commit/c19f4e2aa004ccde2d0c67a70c0a251f3b339afd',
+        },
+        {
+          id: 'expense-notifications', label: 'Expense notification contribution',
+          url: 'https://github.com/AbidsTent/finmate/commit/cb8e0a8ea9a82af503548634767901d45a607713',
+        },
+        {
+          id: 'application-server', label: 'Express API and Socket.IO server',
+          url: 'https://github.com/AbidsTent/finmate/blob/88b211dd12b3ca28f20bed3e8f0baebc3065ff39/backend/server.js',
         },
       ],
     },

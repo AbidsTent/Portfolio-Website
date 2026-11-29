@@ -193,13 +193,73 @@ test('Finmate presents a completed academic team project in Additional Work with
   assert.match(html, /JWT authentication, bcrypt password hashing/);
   assert.match(html, /browser localStorage/);
   assert.match(html, /individual feature ownership still needs confirmation/);
-  assert.match(html, /Recorded contributions/);
+  assert.match(html, /My verified contributions/);
   assert.match(html, /Repository commits under my account/);
   assert.doesNotMatch(html, /Status unconfirmed|<video|review-assets\/|\.mp4/);
   renderedLink(html, 'https://github.com/AbidsTent/finmate');
   const additional = home.slice(home.indexOf('>Additional work</h2>'), home.indexOf('<section id="about"'));
   assert.match(additional, />Finmate<\/a>/);
   assert.match(additional, />Completed<\/span>/);
+});
+
+test('Finmate foregrounds scoped contributions and keeps a concise, complete academic case study', () => {
+  const { project, content } = resolvePage('#/projects/finmate');
+  const { caseStudy } = project;
+  const html = renderToStaticMarkup(content);
+  assert.match(caseStudy.executiveSummary, /completed academic team application/);
+  assert.match(caseStudy.executiveSummary, /Express REST API and MongoDB persistence/);
+  assert.match(caseStudy.executiveSummary, /per-user Socket.IO notifications for expense changes/);
+  assert.ok(!home.includes(caseStudy.executiveSummary), 'Detail refinements must not replace Additional Work card copy');
+  const headings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]);
+  assert.deepEqual(headings, [
+    'Executive summary', 'Technology', 'My verified contributions', 'Dashboard and budget',
+    'Expense management', 'Investment records', 'Technical architecture',
+    'Expense notifications and demonstration', 'Scope &amp; Validation', 'Resources',
+  ]);
+  assert.equal(new Set(headings).size, headings.length);
+  assert.equal(new Set(caseStudy.sections.map(section => section.id)).size, caseStudy.sections.length);
+  assert.ok(caseStudy.sections.every(section => section.title.trim() && section.body.trim()));
+  assert.ok(!caseStudy.metrics?.length);
+  assert.doesNotMatch(html, /Project metrics/);
+  const notifications = caseStudy.sections.find(section => section.id === 'expense-notifications');
+  assert.match(notifications.body, /expense:changed.*user-specific Socket.IO rooms/);
+  assert.match(notifications.body, /expense-page listener reloads records/);
+  assert.match(notifications.body, /previously reviewed local walkthrough.*two open tabs/);
+  const scope = caseStudy.sections.find(section => section.id === 'scope-and-validation');
+  assert.match(scope.body, /do not establish ownership of account authentication or original expense CRUD/);
+  assert.match(scope.body, /Public deployment and production security hardening require separate validation/);
+  assert.match(scope.body, /empty dashboard and blank forms, not financial outcomes/);
+});
+
+test('Finmate contribution citations resolve to the three verified commits and a pinned architecture source', () => {
+  const { project, content } = resolvePage('#/projects/finmate');
+  const { sections, resources } = project.caseStudy;
+  const html = renderToStaticMarkup(content);
+  const contributions = sections.find(section => section.id === 'verified-contributions');
+  assert.equal(contributions.evidenceStatus, 'VERIFIED');
+  assert.equal(contributions.bullets.length, 3);
+  assert.match(contributions.bullets[0], /2120f72.*React investment forms, table and summary components/);
+  assert.match(contributions.bullets[1], /c19f4e2.*investment API routes.*Mongoose investment model/);
+  assert.match(contributions.bullets[2], /cb8e0a8.*authenticated Socket.IO user rooms.*expense-page listener/);
+  const expected = [
+    'commit/2120f72a7f4526da9b6a05b660f2ac01547bf5ad',
+    'commit/c19f4e2aa004ccde2d0c67a70c0a251f3b339afd',
+    'commit/cb8e0a8ea9a82af503548634767901d45a607713',
+    'blob/88b211dd12b3ca28f20bed3e8f0baebc3065ff39/backend/server.js',
+  ];
+  assert.deepEqual(resources.map(resource => resource.url), expected.map(path => `https://github.com/AbidsTent/finmate/${path}`));
+  const ids = resources.map(resource => resource.id);
+  assert.equal(new Set(ids).size, resources.length);
+  for (const section of sections) {
+    for (const id of section.evidenceIds ?? []) assert.ok(ids.includes(id), `Unresolved Finmate citation: ${id}`);
+  }
+  assert.deepEqual(contributions.evidenceIds, ids.slice(0, 3));
+  for (const resource of resources) {
+    const link = renderedLink(html, resource.url);
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener noreferrer"/);
+  }
+  renderedLink(html, 'https://github.com/AbidsTent/finmate');
 });
 
 test('warehouse case study exposes only qualified structural metrics and a complete technical narrative', () => {

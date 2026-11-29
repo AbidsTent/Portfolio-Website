@@ -275,6 +275,50 @@ saved-output/run limitations retained in Scope & Validation.
 
 Reviewed revision: `88b211dd12b3ca28f20bed3e8f0baebc3065ff39`.
 
+Phase 3D review (November 29, 2026): the live `main` branch remains at this
+revision. Inspected the complete Git tree, the three contribution commit diffs,
+PRs #17/#20 and the teammate expense/authentication PRs #19/#18. Twenty-two
+selected current source files in the existing temporary snapshot matched the
+pinned tree's Git blob hashes. Source inspection covered the dashboard, expense
+page, investment form/table/summary and API client, Express routes, Mongoose
+models, authentication, Socket.IO server/listener and browser storage. The
+README still has unresolved conflict markers; code and commit/PR evidence take
+precedence. The Finmate repository was neither modified nor started.
+
+The refined page leads with the completed academic team application and places
+**My verified contributions** before the workflow figures. Commit `2120f72`
+adds the investment form, table and summary and updates the React page/API client;
+`c19f4e2` adds investment routes and updates the model/API mounting; `cb8e0a8`
+adds authenticated Socket.IO rooms, expense events and the expense-page reload
+listener. These claims are based on changed files and corresponding current
+code, not merge titles. The original investment-backend commit predates later
+user-scoping changes: do not attribute the entire current authentication or
+expense CRUD implementation to that contribution. PRs #19/#18 show other
+contributors' expense and authentication work. Broader design ownership and
+personal development stories still require owner confirmation.
+
+Features retained: categorized expense CRUD; saved-budget/spending calculations;
+investment CRUD and cost/value/profit-loss summaries from entered prices;
+React/Express/MongoDB/Mongoose architecture; JWT/bcrypt account functionality;
+expense-specific Socket.IO notifications and the already reviewed two-tab
+demonstration. Budget storage is browser localStorage, not MongoDB synchronization.
+The current summary calculation uses purchase price times shares for cost and
+entered current price times shares for value; a missing current price defaults
+to zero in source, not an external quote. No live prices, bank feeds, adoption,
+savings, returns, security certification or production outcome is claimed.
+
+All three approved WebP files were visually rechecked at their original
+dimensions: empty new-account dashboard and blank expense/investment forms,
+without account information, credentials, hashes or populated personal financial
+records. Their media objects, source links, captions, alt text and file bytes
+are preserved. The private walkthrough and review frames were not reopened,
+copied or published. Prior walkthrough findings below remain the demonstration
+evidence; this phase adds no new runtime verification or media. No metric cards
+are added. Four public resources cover the three contribution commits and the
+pinned Express/Socket.IO server; figure attributions retain the relevant UI paths.
+Material academic, ownership and deployment limits appear in Scope & Validation.
+The homepage/Additional Work card, status and all non-Finmate records are unchanged.
+
 Sources:
 
 - [README](https://github.com/AbidsTent/finmate/blob/88b211dd12b3ca28f20bed3e8f0baebc3065ff39/README.md),

@@ -5,6 +5,7 @@ import { projectHref } from '../utils/routes.js';
 import Container from './layout/Container.jsx';
 import ProjectIcon from './projects/ProjectIcon.jsx';
 import ExternalLink from './ui/ExternalLink.jsx';
+import { analytics, trackSocial } from '../analytics/index.js';
 
 export default function Hero() {
   return (
@@ -19,18 +20,18 @@ export default function Hero() {
           </p>
           <p className="hero-intro">{heroData.intro}</p>
           <div className="hero-actions">
-            <a href="#projects" className="btn-primary">
+            <a href="#projects" className="btn-primary" onClick={() => analytics.track('navigation_click', { destination: 'projects', link_location: 'hero' })}>
               View projects <ArrowDown size={16} aria-hidden="true" />
             </a>
-            <a href="#contact" className="btn-secondary">Get in touch</a>
+            <a href="#contact" className="btn-secondary" onClick={() => analytics.track('navigation_click', { destination: 'contact', link_location: 'hero' })}>Get in touch</a>
           </div>
           <div className="social-links">
             {socialLinks.filter(social => social.name !== 'Email').map(({ name, url, icon: Icon }) => (
-              <ExternalLink key={name} href={url}>
+              <ExternalLink key={name} href={url} onClick={() => trackSocial(name, 'hero')}>
                 <Icon size={17} aria-hidden="true" /> {name}
               </ExternalLink>
             ))}
-            <ExternalLink href={resumeUrl}>
+            <ExternalLink href={resumeUrl} onClick={() => analytics.track('resume_view', { resume_type: 'pdf', link_location: 'hero' })}>
               <FileText size={17} aria-hidden="true" /> View Résumé (PDF)
             </ExternalLink>
           </div>
@@ -40,7 +41,7 @@ export default function Hero() {
           <ul>
             {featuredProjects.map(project => (
               <li key={project.id}>
-                <a href={projectHref(project)}>
+                <a href={projectHref(project)} onClick={() => analytics.track('navigation_click', { destination: `projects/${project.slug}`, link_location: 'hero' })}>
                   <span className="hero-project-icon"><ProjectIcon artwork={project.artwork} size={19} /></span>
                   <span>{project.title}</span>
                   <ArrowUpRight size={16} className="hero-project-arrow" aria-hidden="true" />

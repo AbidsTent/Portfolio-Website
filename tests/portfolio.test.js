@@ -97,6 +97,57 @@ test('skills render six categories and accessible qualifications without redunda
   assert.doesNotMatch(section, /skills-learning|learning-groups|Learning &amp; familiarity|Completed courses|Additional familiarity|Project work/);
 });
 
+test('privacy choices are equally styled, non-modal, and permanently available in the footer', () => {
+  assert.match(home, /<aside[^>]*aria-labelledby="privacy-heading"/);
+  assert.match(home, /<button[^>]*class="btn-secondary"[^>]*>Accept Analytics<\/button>/);
+  assert.match(home, /<button[^>]*class="btn-secondary"[^>]*>Reject Analytics<\/button>/);
+  assert.match(home, /<summary>Privacy notice<\/summary>/);
+  assert.match(home, /Privacy Settings<\/button>/);
+  assert.doesNotMatch(home, /aria-modal|googletagmanager\.com\/gtm\.js|<iframe/);
+});
+
+test('existing interaction handlers emit one structured event per activation without changing link behavior', async () => {
+  const { analytics } = await vite.ssrLoadModule('/src/analytics/index.js');
+  const { projects } = await vite.ssrLoadModule('/src/content/projects.js');
+  const finmate = projects.find(project => project.slug === 'finmate');
+  const original = analytics.track;
+  const calls = [];
+  analytics.track = (event, parameters) => calls.push({ event, parameters });
+  function visit(node, found = []) {
+    if (Array.isArray(node)) node.forEach(child => visit(child, found));
+    else if (node && typeof node === 'object') {
+      if (node.props?.onClick) found.push(node);
+      visit(node.props?.children, found);
+    }
+    return found;
+  }
+  try {
+    for (const [path, props] of [
+      ['Hero', {}], ['Contact', {}], ['Certifications', {}],
+      ['projects/ProjectCard', { project: finmate }],
+      ['projects/ProjectLinks', { project: finmate, includeOverview: true }],
+    ]) {
+      const { default: Component } = await vite.ssrLoadModule(`/src/components/${path}.jsx`);
+      const links = visit(Component(props));
+      assert.ok(links.length > 0);
+      for (const link of links) {
+        const before = calls.length;
+        let prevented = false;
+        link.props.onClick({ preventDefault() { prevented = true; } });
+        assert.equal(calls.length, before + 1, `${path}: one event per activation`);
+        assert.equal(prevented, false, 'analytics must not cancel navigation');
+        assert.ok(link.props.href);
+        assert.ok(calls.at(-1).parameters.link_location);
+      }
+    }
+    assert.ok(calls.some(call => call.event === 'resume_view'));
+    assert.ok(calls.some(call => call.event === 'contact_click' && call.parameters.contact_method === 'email'));
+    assert.equal(calls.filter(call => call.event === 'certificate_view').length, 8);
+    assert.ok(calls.some(call => call.event === 'github_click' && call.parameters.project_id === finmate.id));
+    assert.doesNotMatch(JSON.stringify(calls), /mailto:|@|resume_download/);
+  } finally { analytics.track = original; }
+});
+
 test('the homepage features the approved three projects in order', () => {
   const start = home.indexOf('>Featured projects</h2>');
   const end = home.indexOf('>Additional work</h2>');

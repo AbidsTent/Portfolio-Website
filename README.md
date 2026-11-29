@@ -137,6 +137,15 @@ those qualifications only when implementation evidence supports it. Data
 Governance remains a subject in its course card. The existing workflow is in
 `.github/workflows/deploy.yml`.
 
+## Analytics and privacy
+
+Optional GTM/GA4 analytics is consent-gated and restricted to the approved
+production URL. Local development and previews never load analytics. See the
+[analytics setup and release checklist](docs/ANALYTICS.md) for event definitions,
+consent behavior, required GTM/GA4 settings, validation, deployment and rollback.
+Complete that checklist before approving production analytics. Privacy Settings
+in the footer lets visitors change or withdraw consent.
+
 ## License
 
 MIT License - feel free to use this template for your own portfolio!

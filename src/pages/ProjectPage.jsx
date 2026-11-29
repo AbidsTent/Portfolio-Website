@@ -3,12 +3,13 @@ import Container from '../components/layout/Container.jsx';
 import ProjectFigure from '../components/projects/ProjectFigure.jsx';
 import ProjectLinks from '../components/projects/ProjectLinks.jsx';
 import ProjectStatus from '../components/projects/ProjectStatus.jsx';
+import { analytics } from '../analytics/index.js';
 
 export default function ProjectPage({ project }) {
   return (
     <article className="site-section detail-page">
       <Container width="narrow">
-        <a href="#projects" className="back-link">
+        <a href="#projects" className="back-link" onClick={() => analytics.track('navigation_click', { destination: 'projects', link_location: 'project_detail' })}>
           <ArrowLeft size={16} aria-hidden="true" /> Back to projects
         </a>
         <header className="detail-header">

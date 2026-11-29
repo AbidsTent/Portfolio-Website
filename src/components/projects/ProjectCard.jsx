@@ -4,6 +4,7 @@ import ProjectIcon from './ProjectIcon.jsx';
 import ProjectLinks from './ProjectLinks.jsx';
 import ProjectStatus from './ProjectStatus.jsx';
 import { projectHref } from '../../utils/routes.js';
+import { analytics } from '../../analytics/index.js';
 
 export default function ProjectCard({ project, index = 0, prominent = false }) {
   const cover = project.cover;
@@ -31,7 +32,7 @@ export default function ProjectCard({ project, index = 0, prominent = false }) {
             <p className="project-category">{project.category}</p>
             <ProjectStatus status={project.status} />
           </div>
-          <h3><a href={projectHref(project)}>{project.title}</a></h3>
+          <h3><a href={projectHref(project)} onClick={() => analytics.track('navigation_click', { destination: `projects/${project.slug}`, link_location: 'project_card' })}>{project.title}</a></h3>
           <p className="project-summary">{project.cardSummary ?? project.summary}</p>
           <ul aria-label={`${project.title} technology stack`} className="technology-list">
             {project.stack.slice(0, 3).map(tag => <li key={tag}>{tag}</li>)}

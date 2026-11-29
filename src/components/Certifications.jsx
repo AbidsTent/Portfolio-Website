@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { certifications } from '../content/certifications.js';
 import Container from './layout/Container.jsx';
 import ExternalLink from './ui/ExternalLink.jsx';
+import { analytics } from '../analytics/index.js';
 
 const completionDate = new Intl.DateTimeFormat('en-CA', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
@@ -25,7 +26,7 @@ export default function Certifications() {
                 <ul className="technology-list" aria-label={`${course.title} subjects`}>
                   {course.skills.map(skill => <li key={skill}>{skill}</li>)}
                 </ul>
-                <ExternalLink href={course.credentialUrl} aria-label={`View credential: ${course.title}`} className="credential-link">
+                <ExternalLink href={course.credentialUrl} aria-label={`View credential: ${course.title}`} className="credential-link" onClick={() => analytics.track('certificate_view', { certificate_id: course.id, link_location: 'certifications' })}>
                   View credential<ArrowUpRight size={16} aria-hidden="true" />
                 </ExternalLink>
               </article>

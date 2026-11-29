@@ -100,15 +100,155 @@ const records = [
     githubUrl: 'https://github.com/AbidsTent/DWH-Project',
     featured: true,
     caseStudy: {
-      sections: [
+      executiveSummary: 'This SQL Server warehouse organizes six CRM/ERP CSV inputs into Bronze, Silver and Gold layers. T-SQL transformations standardize source data and build customer/product dimension views and a sales fact view for reporting. Deliverables include analytical SQL and a saved Power BI report. The implementation follows Data With Baraa’s guided project.',
+      metrics: [
         {
-          title: 'Warehouse design',
-          body: 'The project follows the Data With Baraa warehouse guide. The Bronze layer loads CRM and ERP CSVs, the Silver layer cleans fields and deduplicates customer records, and Gold views expose customer and product dimensions and a sales fact view.',
-          media: warehouseArchitecture,
+          id: 'source-inputs', value: '6', label: 'Source CSV inputs',
+          qualifier: 'Three CRM files and three ERP files from two source systems.',
+          evidenceIds: ['source-files'],
         },
         {
-          title: 'Analysis and quality checks',
-          body: 'The repository includes SQL for sales comparisons and customer and product rankings. It also includes checks for customer key uniqueness, missing dimensional references, and sales arithmetic. Those checks have yet to be verified against a live SQL Server instance.',
+          id: 'warehouse-layers', value: '3', label: 'Warehouse layers',
+          qualifier: 'Bronze ingestion, Silver transformations and Gold analytical views.',
+          evidenceIds: ['warehouse-context'],
+        },
+        {
+          id: 'dimension-views', value: '2', label: 'Gold dimension views',
+          qualifier: 'Customer and product analytical views.',
+          evidenceIds: ['gold-views'],
+        },
+        {
+          id: 'fact-view', value: '1', label: 'Gold sales fact view',
+          qualifier: 'Sales-detail view for customer and product analysis.',
+          evidenceIds: ['gold-views'],
+        },
+      ],
+      sections: [
+        {
+          id: 'problem-and-architecture', kind: 'problem', evidenceStatus: 'DOCUMENTED',
+          title: 'Problem and architecture',
+          body: 'Fragmented CRM and ERP files use different identifiers and value conventions. The guided design separates raw loading, standardization and analytical modeling so that reporting can use a shared structure rather than repeat source-specific cleaning.',
+          bullets: [
+            'CRM inputs cover customers, products and sales details; ERP inputs provide customer demographics, locations and product categories.',
+            'The architecture diagram traces the flow through raw ingestion, transformation and the analytical model.',
+          ],
+          media: warehouseArchitecture,
+          evidenceIds: ['source-files'],
+        },
+        {
+          id: 'bronze-ingestion', kind: 'technicalImplementation', evidenceStatus: 'VERIFIED',
+          title: 'Bronze: full-refresh ingestion',
+          body: 'The loading procedure uses BULK INSERT to load the CSVs into source-shaped Bronze tables before business-rule transformations. Each target table is truncated before loading, replacing its previous contents.',
+          bullets: [
+            'The procedure skips CSV headers and uses comma-delimited fields. Local file paths require environment-specific configuration.',
+            'The procedure includes TRY/CATCH error handling and elapsed-time print statements for table and layer loads.',
+          ],
+          evidenceIds: ['bronze-scripts'],
+        },
+        {
+          id: 'silver-transformations', kind: 'technicalImplementation', evidenceStatus: 'VERIFIED',
+          title: 'Silver: cleaning and standardization',
+          body: 'The Silver procedure truncates and reloads its tables using explicit SQL transformation rules. These rules make source differences inspectable before the analytical model is assembled.',
+          bullets: [
+            'Customer deduplication uses ROW_NUMBER partitioned by customer ID and ordered by creation date descending; rows without a customer ID are excluded.',
+            'Names are trimmed, gender and marital-status codes are standardized, ERP customer identifiers and countries are normalized, and product/category keys are derived. LEAD derives product end dates from the next start date.',
+            'Order dates use TRY_CONVERT with explicit exclusions. Shipping and due dates have conditional validity guards, and future ERP birth dates become NULL.',
+            'Conditional expressions recalculate missing or inconsistent sales amounts and derive missing or nonpositive prices. NULLIF guards division by zero quantity.',
+          ],
+          evidenceIds: ['silver-transformations'],
+        },
+        {
+          id: 'gold-model', kind: 'architecture', evidenceStatus: 'VERIFIED',
+          title: 'Gold: analytical views and grain',
+          body: 'The SQL defines gold.dim_customers, gold.dim_products and gold.fact_sales as views. The fact view selects sales-detail records without pre-aggregating them and joins customer and product dimensions through generated surrogate keys.',
+          bullets: [
+            'Customer attributes combine CRM records with ERP birth dates and countries. CRM gender is preferred, with ERP used as a fallback.',
+            'The product view includes records whose derived end date is NULL. The sales view exposes order ID, dates, quantity, price and total; it should not be treated as one row per order.',
+          ],
+          evidenceIds: ['gold-views'],
+        },
+        {
+          id: 'data-quality', kind: 'technicalImplementation', evidenceStatus: 'VERIFIED',
+          title: 'Data-quality checks',
+          body: 'Silver quality SQL inspects missing or repeated identifiers, whitespace, coded values and date/value consistency; some queries examine Bronze source records. Gold queries check customer surrogate-key uniqueness, missing customer and product references, and total versus quantity multiplied by price. These inspection queries support manual review of transformations and model consistency.',
+          evidenceIds: ['quality-sql'],
+        },
+        {
+          id: 'analysis-and-deliverables', kind: 'results', evidenceStatus: 'VERIFIED',
+          title: 'Analytical outputs and deliverables',
+          body: 'Warehouse SQL, quality queries and three analysis files form the reporting deliverables. The saved Power BI artifact contains a Sales Overview report page.',
+          bullets: [
+            'Sales SQL defines revenue, distinct orders, units and average order value, plus monthly/yearly comparisons and LAG-based year-over-year calculations.',
+            'Customer SQL provides revenue rankings, country and gender comparisons, order counts and spending-based segments.',
+            'Product SQL groups revenue and units by product/category and uses DENSE_RANK for revenue rankings within categories.',
+          ],
+          evidenceIds: ['analysis-sql', 'power-bi-artifact'],
+        },
+        {
+          id: 'engineering-considerations', kind: 'challenges', evidenceStatus: 'VERIFIED',
+          title: 'Engineering considerations',
+          body: 'Reporting grain and dimension-key generation affect how the analytical views should be used.',
+          bullets: [
+            'COUNT(DISTINCT order_id) separates order counts from sales-detail row counts; NULLIF protects average-order-value and growth calculations from zero denominators.',
+            'ROW_NUMBER generates dimension keys within views. Keys can change as inputs change; durable historical key management and a slowly changing dimension Type 2 implementation are outside the demonstrated design.',
+          ],
+          evidenceIds: ['analysis-sql', 'gold-views'],
+        },
+        {
+          id: 'recorded-contribution', kind: 'contributions', evidenceStatus: 'DOCUMENTED',
+          title: 'Recorded contribution and guided context',
+          body: 'The README documents my recreation of the Data With Baraa SQL Data Warehouse Project. Commit ffae8ff under AbidsTent adds sales_dashboard.pbix and the integration, data-mart and executive-dashboard images. The warehouse design remains credited to the guide.',
+          evidenceIds: ['warehouse-context', 'artifact-contribution'],
+        },
+        {
+          id: 'verification-limits', kind: 'scope', evidenceStatus: 'VERIFIED',
+          title: 'Scope & Validation',
+          body: 'This is an educational, full-refresh batch project. The SQL and saved report artifacts were reviewed; end-to-end execution, passing quality-query results and Power BI Desktop refresh were not independently validated. A known source-schema inconsistency requires reconciliation before a reproducible fresh run.',
+          evidenceIds: ['bronze-scripts', 'silver-transformations', 'power-bi-artifact'],
+        },
+        {
+          id: 'potential-applications', kind: 'businessValue', evidenceStatus: 'PROPOSED',
+          title: 'Potential applications',
+          body: 'The layered model illustrates how shared reporting definitions and analytical customer/product dimensions could support sales-performance comparisons, customer segmentation and product reporting.',
+          evidenceIds: ['gold-views', 'analysis-sql'],
+        },
+      ],
+      resources: [
+        {
+          id: 'warehouse-context', label: 'Project context and guided credit',
+          url: 'https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/README.md',
+        },
+        {
+          id: 'source-files', label: 'CRM and ERP source CSVs',
+          url: 'https://github.com/AbidsTent/DWH-Project/tree/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/datasets',
+        },
+        {
+          id: 'bronze-scripts', label: 'Bronze DDL and loading SQL',
+          url: 'https://github.com/AbidsTent/DWH-Project/tree/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/scripts/bronze',
+        },
+        {
+          id: 'silver-transformations', label: 'Silver transformation procedure',
+          url: 'https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/scripts/silver/proc_silver_data',
+        },
+        {
+          id: 'gold-views', label: 'Gold dimension and fact views',
+          url: 'https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/scripts/gold/gold_ddl',
+        },
+        {
+          id: 'quality-sql', label: 'Silver and Gold quality SQL',
+          url: 'https://github.com/AbidsTent/DWH-Project/tree/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/tests',
+        },
+        {
+          id: 'analysis-sql', label: 'Sales, customer and product SQL',
+          url: 'https://github.com/AbidsTent/DWH-Project/tree/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/analytics',
+        },
+        {
+          id: 'power-bi-artifact', label: 'Saved Power BI report',
+          url: 'https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/sales_dashboard.pbix',
+        },
+        {
+          id: 'artifact-contribution', label: 'Recorded report and visual contribution',
+          url: 'https://github.com/AbidsTent/DWH-Project/commit/ffae8ff90df4ffbf9aa5d5efb7ef29ffed50a9ba',
         },
       ],
     },

@@ -7,37 +7,100 @@ used.
 
 ### SQL Server Data Warehouse
 
-Reviewed revision: `e47ee27631ea8b90b074e42e1932c58c9213a8d8`.
+Phase 3A review: November 29, 2026. Latest inspected `main`:
+`25b37b78548f5d943b4d9b157a8c016c1dbeae2d`.
+This supersedes the earlier DWH review at `e47ee27631ea8b90b074e42e1932c58c9213a8d8`;
+the other project reviews below are unchanged.
 
 Sources:
 
-- [README and guided-project context](https://github.com/AbidsTent/DWH-Project/blob/e47ee27631ea8b90b074e42e1932c58c9213a8d8/README.md).
-- [Bronze DDL/load script](https://github.com/AbidsTent/DWH-Project/blob/e47ee27631ea8b90b074e42e1932c58c9213a8d8/scripts/bronze/ddl_load_data.sql),
-  [Silver procedure](https://github.com/AbidsTent/DWH-Project/blob/e47ee27631ea8b90b074e42e1932c58c9213a8d8/scripts/silver/proc_silver_data),
-  [Gold views](https://github.com/AbidsTent/DWH-Project/blob/e47ee27631ea8b90b074e42e1932c58c9213a8d8/scripts/gold/gold_ddl).
-- [Gold quality checks](https://github.com/AbidsTent/DWH-Project/blob/e47ee27631ea8b90b074e42e1932c58c9213a8d8/tests/gold_quality_check),
-  [sales analysis](https://github.com/AbidsTent/DWH-Project/blob/e47ee27631ea8b90b074e42e1932c58c9213a8d8/analytics/sales-analytics.sql),
-  [customer analysis](https://github.com/AbidsTent/DWH-Project/blob/e47ee27631ea8b90b074e42e1932c58c9213a8d8/analytics/customer_analysis.sql),
-  [product analysis](https://github.com/AbidsTent/DWH-Project/blob/e47ee27631ea8b90b074e42e1932c58c9213a8d8/analytics/product_analysis.sql).
+- [README and guided-project context](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/README.md),
+  [six CRM/ERP input files](https://github.com/AbidsTent/DWH-Project/tree/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/datasets).
+- [Bronze DDL](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/scripts/bronze/ddl_bronze.sql),
+  [Bronze loader](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/scripts/bronze/ddl_load_data.sql),
+  [Silver procedure](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/scripts/silver/proc_silver_data),
+  [Gold views](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/scripts/gold/gold_ddl).
+- [Silver quality SQL](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/tests/quality_check_silver),
+  [Gold quality SQL](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/tests/gold_quality_check),
+  [sales/customer/product analysis SQL](https://github.com/AbidsTent/DWH-Project/tree/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/analytics).
+- [Saved PBIX](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/sales_dashboard.pbix),
+  [artifact contribution commit](https://github.com/AbidsTent/DWH-Project/commit/ffae8ff90df4ffbf9aa5d5efb7ef29ffed50a9ba).
 
-Verified: SQL Server/T-SQL, CRM/ERP CSVs, Bronze/Silver/Gold organization,
-`BULK INSERT`, full reloads, customer deduplication, value/date cleaning,
-customer/product dimensions and sales fact views, window functions for sales
-comparisons and rankings, and quality-check queries. The checks cover customer
-key uniqueness, missing dimensional references, and sales arithmetic. Their
-presence does not establish that they passed in a live SQL Server environment.
+Read-only method: checked the latest branch/tree and relevant history through
+GitHub. All 24 files in the existing temporary audit snapshot matched the latest
+tree's Git blob hashes. Inspected the CSV headers, SQL, README, diagrams,
+dashboard screenshot and PBIX ZIP report definitions. No SQL Server, Power BI
+Desktop or external project execution was performed. The source repository was
+not modified. See the original [D1–D9 register](PORTFOLIO_V3_EVIDENCE.md#sql-server-data-warehouse-d1d9)
+for the Phase 1 evidence classifications; this section adds the Phase 3A findings.
 
-Deliverables include datasets, SQL, analysis queries, and
-`docs/Architecture diagram.svg`. A `sales_dashboard.pbix` file is also present,
-although the README describes Power BI as future work. Its behavior was not
-inspected and is not used to support the portfolio's dashboard claims.
+Public structural metrics are limited to:
 
-Limits: guided learning work following the Data With Baraa project, not an
-independently invented production platform. Source paths are hard-coded Windows
-paths. No verified incremental ingestion, orchestration, deployment, CDC,
-production monitoring, or runtime/performance results. Several README file paths
-do not match the actual tree; source links above use the real filenames, including
-extensionless SQL files.
+| Metric | Evidence and qualification |
+| --- | --- |
+| 6 source CSV inputs | Three CRM and three ERP files in `datasets/`; two source systems, not six enterprise integrations. |
+| 3 warehouse layers | Bronze source loading, Silver transformations, Gold analytical views. A code/design count, not proof of an executed pipeline. |
+| 2 Gold dimension views | `gold.dim_customers` and `gold.dim_products`; neither is a materialized Gold table. |
+| 1 Gold fact view | `gold.fact_sales` selects sales-detail records; no processed-row count or one-row-per-order guarantee. |
+
+Verified implementation includes `BULK INSERT` full refreshes, customer
+deduplication using `ROW_NUMBER`, value/identifier standardization, conditional
+date handling and sales/price corrections. Product dates use `LEAD`; Gold filters
+to current product records, uses generated dimension keys and prefers CRM gender
+with ERP fallback. Analytical SQL uses distinct order counts, `NULLIF`, CTEs,
+`LAG` comparisons, customer segments and `DENSE_RANK` product/category rankings.
+Silver and Gold inspection queries exist; they are not an automated test suite
+or evidence of passing validation. Some Silver-quality queries inspect Bronze.
+
+The non-merge artifact commit under `AbidsTent` adds the PBIX and three PNG
+diagrams/screenshots. The README documents recreating the Data With Baraa guide.
+The narrative preserves guided attribution; independent design extensions,
+personal debugging incidents and first-person lessons beyond that documentation
+are withheld. A commit recording an upload does not prove original authorship
+of every design decision or embedded measure.
+
+PBIX metadata contains one page, `Sales Overview`, at 1920 × 1080 with four card
+visuals and sales comparison/trend visuals. This verifies a saved report artifact,
+not refresh correctness or DAX calculation results. There is no separate Power BI
+documentation/exported model schema in the inspected tree; the README's planned
+dashboard language lags the actual PBIX and screenshot.
+
+**Confirmed reproducibility concern:** `scripts/bronze/ddl_bronze.sql` defines
+`bronze.crm_cust_info.cust_id`, while `scripts/silver/proc_silver_data` reads
+`cst_id` from that table. This inspected naming mismatch must be reconciled and
+tested in SQL Server before claiming a reproducible fresh run. It was not fixed
+in the external repository. The public Scope & Validation section summarizes
+the source-schema inconsistency and execution boundary; the exact naming detail
+stays in this verification record. Other boundaries remain:
+environment-specific load paths; no verified SQL execution/pass outputs, Desktop
+refresh, incremental pipeline, CDC, orchestration, commercial deployment or
+performance results. `ROW_NUMBER` keys in views do not establish durable
+historical key management or SCD Type 2 behavior. No source-record counts,
+dashboard amounts or timings were added as achievement metrics.
+
+Media decisions (candidates remain outside production assets):
+
+| Asset | Review and proposed placement |
+| --- | --- |
+| [Existing architecture SVG](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/docs/Architecture%20diagram.svg) | Existing local 1412 × 2040 figure retained unchanged, including guided credit and original pinned attribution. It illustrates design rather than run success. |
+| [Executive dashboard](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/docs/executive_dashboard.png) | 1861 × 1045 PNG, 178,564 bytes. Visually reviewed: aggregate KPI/product/country/category data, no account, email or credential panel visible. Recommend a full-width detail figure beside analytical outputs, captioned as a saved report with the displayed date range and Country/Category All. No refresh/impact claim. Owner approval is required before import. |
+| [Data integration diagram](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/docs/Data_integration.png) | 1519 × 742 PNG, 99,816 bytes. Schema labels only; no personal records visible. Optional source-context figure if approved, clearly labeled conceptual: Silver derives the category ID from the CRM product key before the Gold category join. The image's key labels are not an exact current join/schema specification. It may be redundant with the retained architecture SVG. |
+| [Data-mart diagram](https://github.com/AbidsTent/DWH-Project/blob/25b37b78548f5d943b4d9b157a8c016c1dbeae2d/docs/data_mart.png) | Withheld: uses `order_number`/`sales_amount` versus code's `order_id`/`total`, other differing labels, and a duplicated `country` field. Do not publish without resolving the discrepancy. |
+
+The final editorial pass leads with the six inputs, three layers, SQL modeling
+and analytical deliverables. Execution caveats are consolidated in Scope &
+Validation. Nine central resource entries remain: the duplicate architecture
+entry was removed, while the existing figure keeps its original pinned source
+and guided credit. Both media candidates above remain outside production assets.
+
+Phase 3A changes this project's `caseStudy` data, relevant content tests and
+this verification section. The owner-approved presentation refinement adds a
+shared desktop-only metric-grid rule at the existing 1024px breakpoint: a 12rem
+minimum track permits four evenly sized cards in the narrow detail container.
+Mobile/tablet retain the existing 14rem minimum and automatic fitting. No
+project-specific selectors, component redesign or dependency is introduced.
+Homepage summaries/cards, other project records, architecture media, renderer
+components, routing and analytics are preserved.
 
 ### E-commerce Power BI Analytics
 

@@ -202,6 +202,100 @@ test('Finmate presents a completed academic team project in Additional Work with
   assert.match(additional, />Completed<\/span>/);
 });
 
+test('warehouse case study exposes only qualified structural metrics and a complete technical narrative', () => {
+  const { project, content } = resolvePage('#/projects/sql-server-data-warehouse');
+  const { caseStudy } = project;
+  const html = renderToStaticMarkup(content);
+  assert.equal(project.id, 6);
+  assert.equal(project.status, 'Completed');
+  assert.equal(project.featured, true);
+  assert.equal(project.demoUrl, null);
+  assert.deepEqual(caseStudy.metrics.map(({ value, label }) => [value, label]), [
+    ['6', 'Source CSV inputs'], ['3', 'Warehouse layers'],
+    ['2', 'Gold dimension views'], ['1', 'Gold sales fact view'],
+  ]);
+  assert.ok(caseStudy.metrics.every(metric => metric.qualifier.trim() && metric.evidenceIds.length));
+  assert.match(caseStudy.metrics[0].qualifier, /two source systems/);
+  assert.match(caseStudy.metrics[2].qualifier, /Customer and product analytical views/);
+  assert.match(caseStudy.metrics[3].qualifier, /Sales-detail view/);
+  assert.match(caseStudy.executiveSummary, /six CRM\/ERP CSV inputs/);
+  assert.match(caseStudy.executiveSummary, /Bronze, Silver and Gold/);
+  assert.match(caseStudy.executiveSummary, /T-SQL transformations/);
+  assert.match(caseStudy.executiveSummary, /dimension views and a sales fact view/);
+  assert.match(caseStudy.executiveSummary, /analytical SQL and a saved Power BI report/);
+  const headings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]);
+  assert.deepEqual(headings, [
+    'Executive summary', 'Project metrics', 'Technology',
+    'Problem and architecture', 'Bronze: full-refresh ingestion', 'Silver: cleaning and standardization',
+    'Gold: analytical views and grain', 'Data-quality checks', 'Analytical outputs and deliverables',
+    'Engineering considerations', 'Recorded contribution and guided context', 'Scope &amp; Validation',
+    'Potential applications', 'Resources',
+  ]);
+  assert.equal(new Set(headings).size, headings.length);
+  const bodies = caseStudy.sections.map(section => section.body);
+  assert.equal(new Set(bodies).size, bodies.length);
+  assert.ok(caseStudy.sections.every(section => section.title.trim() && section.body.trim()));
+  for (const technique of ['BULK INSERT', 'ROW_NUMBER', 'LEAD', 'TRY_CONVERT', 'COUNT(DISTINCT order_id)', 'NULLIF', 'LAG', 'DENSE_RANK']) {
+    assert.ok(html.includes(technique), `Missing supported warehouse technique: ${technique}`);
+  }
+  assert.equal((html.match(/<figure\b/g) ?? []).length, 1);
+  assert.match(html, /View diagram at full size/);
+  assert.doesNotMatch(html, /executive_dashboard\.png|Data_integration\.png|data_mart\.png|\$29\.35M|60,398|27,657/);
+  assert.ok(!home.includes(caseStudy.executiveSummary), 'The extended narrative must not replace homepage card copy');
+});
+
+test('warehouse evidence uses unique source records and resolves all citations to pinned DWH references', () => {
+  const { project, content } = resolvePage('#/projects/sql-server-data-warehouse');
+  const { resources, sections, metrics } = project.caseStudy;
+  const html = renderToStaticMarkup(content);
+  const ids = resources.map(resource => resource.id);
+  assert.equal(resources.length, 9);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(new Set(resources.map(resource => resource.url)).size, resources.length);
+  const sectionIds = sections.map(section => section.id);
+  assert.equal(new Set(sectionIds).size, sectionIds.length);
+  assert.equal(new Set(metrics.map(metric => metric.id)).size, metrics.length);
+  for (const record of [...sections, ...metrics]) {
+    assert.ok(record.evidenceIds.length > 0);
+    for (const id of record.evidenceIds) assert.ok(ids.includes(id), `Unresolved warehouse citation: ${id}`);
+  }
+  for (const resource of resources) {
+    const url = new URL(resource.url);
+    assert.equal(url.origin, 'https://github.com');
+    assert.equal(url.username, '');
+    assert.equal(url.password, '');
+    assert.match(url.pathname, /^\/AbidsTent\/DWH-Project\/(?:blob|tree)\/25b37b78548f5d943b4d9b157a8c016c1dbeae2d\/|^\/AbidsTent\/DWH-Project\/commit\/ffae8ff90df4ffbf9aa5d5efb7ef29ffed50a9ba$/);
+    const link = renderedLink(html, resource.url);
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener noreferrer"/);
+  }
+  const architecture = sections.find(section => section.media)?.media;
+  assert.ok(architecture.sourceUrl.endsWith('/e47ee27631ea8b90b074e42e1932c58c9213a8d8/docs/Architecture%20diagram.svg'));
+  renderedLink(html, architecture.sourceUrl);
+  renderedLink(html, 'https://github.com/AbidsTent/DWH-Project');
+});
+
+test('warehouse attribution and validation scope stay accurate with detailed reproducibility notes in documentation', async () => {
+  const { project } = resolvePage('#/projects/sql-server-data-warehouse');
+  const sections = new Map(project.caseStudy.sections.map(section => [section.id, section]));
+  assert.match(project.caseStudy.executiveSummary, /Data With Baraa/);
+  const contribution = sections.get('recorded-contribution');
+  assert.equal(contribution.evidenceStatus, 'DOCUMENTED');
+  assert.match(contribution.body, /Commit ffae8ff under AbidsTent adds/);
+  assert.match(contribution.body, /design remains credited to the guide/);
+  assert.match(sections.get('data-quality').body, /inspection queries support manual review/);
+  const validation = sections.get('verification-limits');
+  assert.equal(validation.title, 'Scope & Validation');
+  assert.match(validation.body, /educational, full-refresh batch project/);
+  assert.match(validation.body, /execution, passing quality-query results and Power BI Desktop refresh were not independently validated/);
+  assert.match(validation.body, /source-schema inconsistency requires reconciliation/);
+  const verification = await readFile(new URL('docs/CONTENT_VERIFICATION.md', root), 'utf8');
+  assert.match(verification, /bronze\.crm_cust_info\.cust_id/);
+  assert.match(verification, /`cst_id` from that table/);
+  assert.equal(sections.get('potential-applications').evidenceStatus, 'PROPOSED');
+  assert.match(sections.get('potential-applications').body, /could support/);
+});
+
 test('Finmate uses the three reviewed local screenshots with captions, alt text and implementation sources', async () => {
   const { project, content } = resolvePage('#/projects/finmate');
   const media = project.caseStudy.sections.flatMap(section => section.media ? [section.media] : []);

@@ -899,6 +899,10 @@ main [id],
 }
 
 @media (min-width: 1024px) {
+  .case-study-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+
   .desktop-navigation {
     display: flex;
   }

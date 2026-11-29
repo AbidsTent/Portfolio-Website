@@ -367,25 +367,106 @@ const records = [
     category: 'Data engineering',
     artwork: 'mobility',
     cardSummary: 'A Databricks and PySpark notebook for profiling NYC yellow taxi trip data.',
-    summary: 'An in-progress Databricks project with a PySpark notebook for profiling January 2025 NYC yellow taxi trip data.',
+    summary: 'A Databricks and PySpark lakehouse pipeline prototype for January 2025 NYC yellow-taxi data, with Bronze/Silver/Gold notebook implementations and file-level ingestion controls.',
     stack: ['Python', 'PySpark', 'Databricks', 'Parquet'],
     status: 'In Progress',
     githubUrl: 'https://github.com/AbidsTent/urban-mobility-data-platform',
     featured: true,
     caseStudy: {
+      executiveSummary: 'Developed a Databricks and PySpark lakehouse pipeline prototype for NYC yellow-taxi data, with implemented notebook components for Parquet profiling, Bronze/Silver/Gold Delta Lake processing, file-level ingestion controls and stage reconciliation. Transformations classify data quality, Spark SQL defines analytical marts, and manifest notebooks register source fingerprints and publication state.',
       sections: [
         {
-          title: 'Source profiling',
-          body: 'The notebook defines checks for missing values, trip timestamps, duration, distance, fares, vendors, and payment codes. It reads source Parquet from a Databricks volume.',
+          id: 'engineering-objective', kind: 'problem', title: 'Engineering problem and scope',
+          body: 'Public taxi-trip files need traceability, explicit quality rules and consistent analytical structures before downstream reporting. The prototype separates ingestion, classification, modeling and reconciliation for a January 2025 batch, with file-version controls to distinguish new work from an already published source.',
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['file-version-design', 'manifest-controls'],
         },
         {
-          title: 'Current scope',
-          body: 'The notebook and pipeline scaffold are in the repository. Recorded profiling results and an end-to-end ingestion run are still pending.',
+          id: 'source-profiling', kind: 'technicalImplementation', title: 'Data source and profiling',
+          body: 'The profiling notebook reads January 2025 NYC TLC yellow-taxi Parquet from a Databricks Volume. It inspects the schema, null rates, pickup/dropoff timestamps, durations, distances, fares and total amounts. Vendor-level missingness and negative amounts grouped by payment code support investigation before choosing exclusion rules. Gold also reads the TLC taxi-zone lookup CSV.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['source-profiling', 'gold-model'],
         },
         {
-          title: 'Proposed architecture',
-          body: 'The P0 design proposes a monthly flow from NYC taxi source files through ingestion, validation, and reporting.',
+          id: 'bronze-and-silver', kind: 'technicalImplementation', title: 'Bronze and Silver processing',
+          body: 'Bronze ingestion retains source columns, adds file/month/ingestion metadata and defines a managed Delta write. Silver derives trip duration and quality flags, then writes accepted and quarantined records separately.',
+          bullets: [
+            'Missing pickup or dropoff timestamps and negative durations trigger quarantine, with a reason code for review.',
+            'Zero-distance trips and negative fares are flagged and retained. Signed monetary values and missing source attributes are preserved rather than silently filled or discarded.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['bronze-ingestion', 'silver-quality'],
+        },
+        {
+          id: 'gold-model', kind: 'architecture', title: 'Gold analytical modeling',
+          body: 'The Gold notebook defines Delta dimensions, a trip-record fact and Spark SQL aggregates.',
+          bullets: [
+            'dim_date supplies January calendar attributes; dim_zone provides pickup and dropoff references to the same lookup, with an unknown member for unmatched or missing locations.',
+            'fact_yellow_trip selects accepted records whose pickup date belongs to the source month. Out-of-month records are preserved separately, and join checks compare counts and date coverage.',
+            'agg_monthly_kpi and agg_daily_pickup_zone define trip counts, recorded charges, fares, and average distance/duration. Recorded passenger charges are not operator net revenue or profit.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['gold-model'],
+        },
+        {
+          id: 'manifest-control', kind: 'technicalImplementation', title: 'Manifest and ingestion control',
+          body: 'Source registration computes SHA-256 and uses Delta MERGE to register a source-type/month/hash combination once. The precheck compares the file hash and size with the registered version.',
+          bullets: [
+            'An observed version requests processing. An already published version requires publication metadata and expected tables before emitting a should_process=false Jobs task value.',
+            'A changed file for a published month is blocked for controlled reprocessing. Publication code records PUBLISHED status, a timestamp and a Job run ID; it does not itself orchestrate the pipeline.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['manifest-controls'],
+        },
+        {
+          id: 'reconciliation', kind: 'technicalImplementation', title: 'Pipeline validation and reconciliation',
+          body: 'Assertions account for Bronze as Silver plus quarantine, and Silver as Gold fact plus out-of-month records. Financial checks compare decimal-cast fare and charge sums from in-scope Silver to Gold, then reconcile fact totals with daily and monthly aggregates. Validation code also inspects Delta history.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['gold-model', 'pipeline-validation'],
+        },
+        {
+          id: 'proposed-architecture', kind: 'architecture', title: 'Proposed architecture',
+          body: 'The retained P0 diagram shows the broader target design. Notebook code implements the layered processing and control concepts described above; the full contract gate, versioned raw-input retention, Power BI reporting and operations/recovery design remain proposed extensions.',
           media: proposedMobilityArchitecture,
+          evidenceStatus: 'PROPOSED', evidenceIds: ['file-version-design'],
+        },
+        {
+          id: 'deliverables-and-uses', kind: 'businessValue', title: 'Deliverables and potential applications',
+          body: 'The repository contains profiling, processing, manifest and validation notebooks plus design documents. A pandas analysis notebook aggregates in Spark before collecting daily data and calculating a seven-day rolling trip average and weekday/weekend labels. These definitions could support demand, trip-duration, recorded-charge and quality monitoring; no particular demand pattern or operational improvement is claimed.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['pandas-analysis', 'gold-model'],
+        },
+        {
+          id: 'scope-and-validation', kind: 'scope', title: 'Scope & Validation',
+          body: 'Status remains In Progress. This is a single-month notebook prototype with full-table overwrites, not row-level CDC or multi-month incremental publication. All nine notebooks lack saved code-cell outputs. README/run claims and documented counts are not independently verified execution evidence. A sanitized run export and Jobs task configuration are needed to validate bootstrap order, conditional skips, publication sequencing and reconciliation. Multi-month processing, failure recovery, CI and downstream Power BI reporting remain future scope.',
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['manifest-controls', 'pipeline-validation', 'file-version-design'],
+        },
+      ],
+      resources: [
+        {
+          id: 'source-profiling', label: 'Source profiling notebook',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/source_profiling.ipynb',
+        },
+        {
+          id: 'bronze-ingestion', label: 'Bronze Delta ingestion',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/bronze_ingestion.ipynb',
+        },
+        {
+          id: 'silver-quality', label: 'Silver validation and quarantine',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/silver_transformation.ipynb',
+        },
+        {
+          id: 'gold-model', label: 'Gold dimensions, fact and marts',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/gold_modeling.ipynb',
+        },
+        {
+          id: 'manifest-controls', label: 'Manifest, precheck and publication implementation',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/commit/e62e24a8d1af31e367499050bdf2bb23845a87a0',
+        },
+        {
+          id: 'pipeline-validation', label: 'Pipeline reconciliation and Delta history',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/pipeline_validation.ipynb',
+        },
+        {
+          id: 'pandas-analysis', label: 'Spark-to-pandas daily analysis',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/pandas_analysis.ipynb',
+        },
+        {
+          id: 'file-version-design', label: 'File-level ingestion design and trade-offs',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/adr/001-file-level-incremental.md',
         },
       ],
     },

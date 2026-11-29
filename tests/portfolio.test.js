@@ -382,6 +382,96 @@ test('Olist explains metric grain, historical findings and material validation l
   assert.match(copy('reporting-uses'), /not measured improvements/);
 });
 
+test('Urban case study presents implemented notebook components without changing its card or progress status', () => {
+  const { project, content } = resolvePage('#/projects/urban-mobility-data-platform');
+  const html = renderToStaticMarkup(content);
+  assert.equal(project.id, 8);
+  assert.equal(project.featured, true);
+  assert.equal(project.status, 'In Progress');
+  assert.equal(project.demoUrl, null);
+  assert.match(project.summary, /lakehouse pipeline prototype/);
+  assert.match(project.caseStudy.executiveSummary, /Databricks and PySpark lakehouse pipeline prototype/);
+  assert.match(project.caseStudy.executiveSummary, /Bronze\/Silver\/Gold Delta Lake processing/);
+  assert.match(project.caseStudy.executiveSummary, /Spark SQL/);
+  assert.ok(home.includes(project.cardSummary));
+  assert.ok(!home.includes(project.summary), 'Detail summary must not replace the existing homepage card');
+  assert.ok(!home.includes(project.caseStudy.executiveSummary));
+  const headings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]);
+  assert.deepEqual(headings, [
+    'Executive summary', 'Technology', 'Engineering problem and scope', 'Data source and profiling',
+    'Bronze and Silver processing', 'Gold analytical modeling', 'Manifest and ingestion control',
+    'Pipeline validation and reconciliation', 'Proposed architecture',
+    'Deliverables and potential applications', 'Scope &amp; Validation', 'Resources',
+  ]);
+  assert.equal(new Set(headings).size, headings.length);
+  assert.ok(!project.caseStudy.metrics?.length);
+  assert.doesNotMatch(html, /Project metrics|3[,.]47|3,475|540,149|15\.54%|89,001,305|59,362,208/);
+});
+
+test('Urban quality, source control and reconciliation descriptions preserve implemented boundaries', () => {
+  const { project } = resolvePage('#/projects/urban-mobility-data-platform');
+  const sections = new Map(project.caseStudy.sections.map(section => [section.id, section]));
+  const copy = id => [sections.get(id).body, ...(sections.get(id).bullets ?? [])].join(' ');
+  assert.match(copy('source-profiling'), /Vendor-level missingness.*payment code/);
+  assert.match(copy('bronze-and-silver'), /Missing pickup or dropoff timestamps and negative durations trigger quarantine/);
+  assert.match(copy('bronze-and-silver'), /Zero-distance trips and negative fares are flagged and retained/);
+  for (const target of ['dim_date', 'dim_zone', 'fact_yellow_trip', 'agg_monthly_kpi', 'agg_daily_pickup_zone']) {
+    assert.ok(copy('gold-model').includes(target), `Missing implemented Gold target: ${target}`);
+  }
+  assert.match(copy('gold-model'), /Out-of-month records are preserved separately/);
+  assert.match(copy('gold-model'), /not operator net revenue or profit/);
+  const controls = copy('manifest-control');
+  assert.match(controls, /SHA-256.*Delta MERGE/);
+  assert.match(controls, /should_process=false/);
+  assert.match(controls, /changed file for a published month is blocked/);
+  assert.match(controls, /does not itself orchestrate/);
+  assert.match(copy('reconciliation'), /Bronze as Silver plus quarantine, and Silver as Gold fact plus out-of-month/);
+  assert.match(copy('reconciliation'), /decimal-cast/);
+  const limits = copy('scope-and-validation');
+  assert.match(limits, /full-table overwrites, not row-level CDC or multi-month/);
+  assert.match(limits, /All nine notebooks lack saved code-cell outputs/);
+  assert.match(limits, /Jobs task configuration/);
+  assert.match(limits, /Multi-month processing, failure recovery, CI and downstream Power BI reporting remain future scope/);
+  assert.equal(sections.get('proposed-architecture').evidenceStatus, 'PROPOSED');
+  assert.match(copy('deliverables-and-uses'), /aggregates in Spark before collecting/);
+  assert.match(copy('deliverables-and-uses'), /could support/);
+  assert.match(copy('deliverables-and-uses'), /no particular demand pattern or operational improvement is claimed/);
+});
+
+test('Urban evidence resolves to pinned sources and preserves the original proposed diagram', () => {
+  const { project, content } = resolvePage('#/projects/urban-mobility-data-platform');
+  const { sections, resources } = project.caseStudy;
+  const html = renderToStaticMarkup(content);
+  const ids = resources.map(resource => resource.id);
+  assert.equal(new Set(ids).size, resources.length);
+  assert.equal(new Set(resources.map(resource => resource.url)).size, resources.length);
+  assert.equal(new Set(sections.map(section => section.id)).size, sections.length);
+  for (const section of sections) {
+    assert.ok(section.title.trim() && section.body.trim() && section.evidenceIds.length);
+    for (const id of section.evidenceIds) assert.ok(ids.includes(id), `Unresolved Urban citation: ${id}`);
+  }
+  for (const resource of resources) {
+    const url = new URL(resource.url);
+    assert.equal(url.origin, 'https://github.com');
+    assert.equal(url.username, '');
+    assert.equal(url.password, '');
+    assert.match(url.pathname, /^\/AbidsTent\/urban-mobility-data-platform\/(?:blob\/861ec6750edff728994c5d437370840a96fa34f4\/(?:notebooks|docs)\/|commit\/e62e24a8d1af31e367499050bdf2bb23845a87a0$)/);
+    const link = renderedLink(html, resource.url);
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener noreferrer"/);
+  }
+  assert.ok(resources.some(resource => resource.url.endsWith('/commit/e62e24a8d1af31e367499050bdf2bb23845a87a0')));
+  const figures = sections.flatMap(section => section.media ? [section.media] : []);
+  assert.equal(figures.length, 1);
+  assert.deepEqual([figures[0].width, figures[0].height, figures[0].diagram], [2107, 369, true]);
+  assert.match(figures[0].caption, /Proposed architecture.*planned system/);
+  assert.ok(figures[0].sourceUrl.endsWith('/811af309b917548f25b5b6a59c2bc812beec2327/docs/architecture.md'));
+  renderedLink(html, figures[0].sourceUrl);
+  renderedLink(html, 'https://github.com/AbidsTent/urban-mobility-data-platform');
+  assert.equal((html.match(/<figure\b/g) ?? []).length, 1);
+  assert.match(html, /View diagram at full size/);
+});
+
 test('Finmate uses the three reviewed local screenshots with captions, alt text and implementation sources', async () => {
   const { project, content } = resolvePage('#/projects/finmate');
   const media = project.caseStudy.sections.flatMap(section => section.media ? [section.media] : []);

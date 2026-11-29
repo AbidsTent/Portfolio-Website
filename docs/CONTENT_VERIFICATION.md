@@ -176,30 +176,100 @@ confirmation. Reporting uses remain explicitly potential, not measured impact.
 
 ### Urban Mobility Data Platform
 
-Reviewed revision: `811af309b917548f25b5b6a59c2bc812beec2327`.
+Phase 3C review: November 29, 2026. Latest inspected `main` remains
+`861ec6750edff728994c5d437370840a96fa34f4`, the revision already recorded in
+the [U1–U11 evidence register](PORTFOLIO_V3_EVIDENCE.md#urban-mobility-data-platform-u1u11).
+This supersedes this section's older profiling-only review at `811af30`.
+The source repository was inspected read-only; it was not executed or modified.
 
-Sources:
+Method: checked the live branch, complete untruncated Git tree and recent commit
+history. All 26 nonempty files in the existing temporary snapshot matched current
+Git blob hashes; the remaining tree files are empty scaffold placeholders.
+Read all nine notebooks' code/Markdown and inspected output metadata, README,
+specification, architecture, ADR, progress, profile and evidence directory.
+No new saved execution evidence was discovered beyond the Phase 1 audit.
 
-- [README](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/README.md),
-  [profiling notebook](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/notebooks/01_source_profiling.ipynb).
-- [Progress log](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/docs/progress.md),
-  [source profile](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/docs/source_profile_2025_01.md),
-  [incremental-ingestion decision](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/docs/adr/001-file-level-incremental.md).
+Pinned sources:
 
-Verified: public repository, foundation scaffold, Python/PySpark source-profiling
-notebook reading January 2025 yellow taxi Parquet from a Databricks volume.
-Notebook code defines null, timestamp/duration, distance, fare/sign, vendor, and
-payment checks. Databricks-specific notebook metadata and paths support the
-limited “Databricks notebooks” label, not a deployed platform claim.
+- [README](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/README.md),
+  [project specification](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/PROJECT_SPEC.md),
+  [proposed architecture](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/architecture.md),
+  [file-level ADR](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/adr/001-file-level-incremental.md).
+- [Profiling](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/source_profiling.ipynb),
+  [Bronze](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/bronze_ingestion.ipynb),
+  [Silver](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/silver_transformation.ipynb),
+  [Gold](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/gold_modeling.ipynb).
+- [Manifest registration](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/source_manifest.ipynb),
+  [source precheck](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/source_precheck.ipynb),
+  [manifest publication](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/publish_manifest.ipynb),
+  [pipeline validation](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/pipeline_validation.ipynb),
+  [pandas analysis](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/pandas_analysis.ipynb).
+- [Progress](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/progress.md),
+  [stale profile template](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/source_profile_2025_01.md),
+  [evidence placeholder](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/evidence/README.md).
 
-Limits: code cells have no saved outputs and execution counts are zero. Markdown
-findings are not treated as validated profiling results. Progress notes say
-profiling has not occurred; the source-profile file mixes unanalysed/TBD text with
-filled values. No profiling totals, hashes, timings, or business findings are
-claimed. Pipeline directories are mostly scaffolding. Bronze/Silver/Gold,
-Delta tables, SHA-256 manifests, monthly publication registry, quality gates,
-Power BI reporting, and performance work are plans. Proposed file-level change
-detection is not row-level CDC. Status remains **In Progress**.
+**Verified implementation, not verified execution:**
+
+| Component | Inspected code and boundary |
+| --- | --- |
+| Profiling | Reads January 2025 TLC Parquet from a Databricks Volume; inspects schema, nulls, timestamps/durations, distance and monetary extremes, vendor missingness and payment-code grouping. This is not a complete schema-contract gate or validation of every vendor/payment code. |
+| Bronze | Retains raw source columns, adds file/month/ingestion timestamp and writes a managed Delta table with overwrite mode. Assertions compare source/saved counts and columns. No immutable, version-addressed Bronze storage is demonstrated by this write. |
+| Silver | Derives duration; quarantines missing timestamps or negative durations with reason codes. Zero distance and negative fare are retained with flags. Zero duration is not quarantined by the current rule. Accepted and quarantine tables use Delta overwrite. |
+| Gold | Defines `dim_date`, `dim_zone`, `fact_yellow_trip`, `agg_monthly_kpi` and `agg_daily_pickup_zone`. Pickup/dropoff roles share the zone lookup, with an unknown member. January pickup scope is enforced; excluded source-month records are retained in a separate Silver table. Joins and decimal financial sums have assertions. Fact grain is accepted source records, not guaranteed unique physical trips. |
+| Manifest | Computes SHA-256; Delta MERGE registers source type/month/hash. Precheck also compares file size and requires an exactly registered version. Published versions require timestamps, run IDs and expected tables before `should_process=false` is emitted through Jobs task values. Changed content for a published month raises an error, rather than automatically replacing the month. |
+| Publication | Requires a numeric Job run ID, adds `published_run_id` if needed, and transitions OBSERVED to PUBLISHED with timestamp/run ID. It is a control-record update, not proof of validated task order or atomic multi-table publication. |
+| Validation | Asserts Bronze = Silver + quarantine and Silver = fact + out-of-month rows. Gold/validation code compares in-scope Silver/fact financial sums and fact/daily/monthly totals using decimal casts. Delta history is inspected; history print statements alone do not prove a successful skip. |
+| pandas | Aggregates daily totals in Spark before `toPandas()`, derives a seven-day rolling average and weekday/weekend labels. No saved display establishes an actual demand finding. |
+
+**Execution and metric decisions:** all nine notebooks have empty saved code-cell
+outputs and execution counts of zero. README and Markdown claim operational runs,
+but no committed Jobs task graph/configuration, run export, table snapshot,
+passing output, result chart or dashboard was found. Do not publish 3.47M
+processed records, 20 source columns, reject counts, financial totals,
+zero-difference results, run counts, replay success or performance improvements.
+Even the defensible Gold structural count (two dimensions, one fact, two marts)
+is explained through named code targets rather than new metric cards. Status
+remains **In Progress**; no verified execution metrics are proposed in Phase 3C.
+
+**Reproducibility/design gaps:** the January data-layer writes are full-table
+overwrites, not multi-month partition publication or row-level CDC. Registration
+must precede the precheck; publication adds a run-ID column not present in the
+initial manifest DDL. A sanitized Jobs configuration and fresh-environment run
+are needed to validate bootstrap, branch conditions, validation-before-publication
+order and failure recovery. These are validation questions, not asserted runtime
+failures. The source-profile template still mixes “Not analyzed yet”/TBD with
+counts and a 57,772-byte size; manifest code asserts 59,158,238 bytes. No source
+hash, size or documented result is promoted to a verified portfolio outcome.
+
+**Contribution evidence:** non-merge commits under AbidsTent add
+[Silver code](https://github.com/AbidsTent/urban-mobility-data-platform/commit/88f6d4ac991c363d5955443f2866a3ac7f049fdd),
+[Gold code](https://github.com/AbidsTent/urban-mobility-data-platform/commit/82d6fb72d02cfb1bef6f6804015e11d25eed46bc)
+and [manifest/skip code](https://github.com/AbidsTent/urban-mobility-data-platform/commit/e62e24a8d1af31e367499050bdf2bb23845a87a0).
+Their file blobs match the current tree. The latter groups the three control
+notebooks and validation changes into one public resource to reduce link clutter.
+These support code milestones, not personal debugging stories, sole ownership
+of all design decisions or proof of operational success. Stronger personal
+claims require owner confirmation.
+
+**Diagram and presentation:** the original 2107 × 369 SVG, proposed caption,
+alt text, full-size control and attribution to `811af30` are preserved. The
+broader P0 flow includes a contract gate, retained raw file versions, Power BI and
+operations/recovery beyond the demonstrated notebook code. It stays explicitly
+proposed. A future owner-approved revision could distinguish implemented
+notebook stages/control checks from proposed operations, and show current
+overwrite and changed-source blocking behavior; no diagram edit or new media is
+part of Phase 3C. Potential demand, duration, recorded-charge and quality uses
+are not measured organizational outcomes. `total_amount` is reported passenger
+charges, not operator net revenue/profit.
+
+Phase 3C updates the detail summary and case-study data only within this project
+record. The existing `cardSummary`, status, stack and card fields remain intact;
+homepage presentation is unchanged. Scope & Validation consolidates execution
+limits. Renderer, routing, analytics, media and other projects are preserved.
+The final editorial pass leads the executive summary with Databricks/PySpark,
+the implemented prototype, Delta Lake and file-level controls; the repeated
+execution caveat was removed from the reconciliation section, with the material
+saved-output/run limitations retained in Scope & Validation.
 
 ### Finmate
 

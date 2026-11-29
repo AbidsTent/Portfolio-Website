@@ -296,6 +296,92 @@ test('warehouse attribution and validation scope stay accurate with detailed rep
   assert.match(sections.get('potential-applications').body, /could support/);
 });
 
+test('Olist case study distinguishes saved pages from KPI cards and preserves its actual report figure', () => {
+  const { project, content } = resolvePage('#/projects/ecommerce-power-bi-analytics');
+  const { caseStudy } = project;
+  const html = renderToStaticMarkup(content);
+  assert.equal(project.id, 7);
+  assert.equal(project.status, 'Completed');
+  assert.equal(project.featured, true);
+  assert.deepEqual(caseStudy.metrics.map(({ value, label }) => [value, label]), [
+    ['2', 'Saved report pages'], ['4', 'Executive Overview KPI cards'],
+  ]);
+  assert.match(caseStudy.metrics[0].qualifier, /Executive Overview and Page 1/);
+  for (const metric of caseStudy.metrics) assert.ok(metric.qualifier.trim());
+  const headings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]);
+  assert.deepEqual(headings, [
+    'Executive summary', 'Project metrics', 'Technology', 'Business questions',
+    'Data preparation and model', 'KPI definitions and grain', 'Executive Overview',
+    'Historical findings', 'Potential reporting uses', 'Scope &amp; Validation', 'Resources',
+  ]);
+  assert.equal(new Set(headings).size, headings.length);
+  assert.ok(!home.includes(caseStudy.executiveSummary), 'Extended detail copy must not change homepage cards');
+  const media = caseStudy.sections.flatMap(section => section.media ? [section.media] : []);
+  assert.equal(media.length, 1);
+  assert.deepEqual(media[0], project.cover);
+  assert.deepEqual([media[0].width, media[0].height], [1828, 1026]);
+  assert.match(media[0].caption, /historical Olist.*Year and Category both set to All/);
+  assert.equal((html.match(/<figure\b/g) ?? []).length, 1);
+  const image = html.match(/<img\b[^>]*>/g).find(tag => tag.includes('olist-executive-overview.png'));
+  assert.ok(image.includes('loading="lazy"') && image.includes('decoding="async"'));
+  assert.ok(image.includes(`alt="${media[0].alt}"`));
+  renderedLink(html, media[0].src);
+  assert.match(html, /Open full-size screenshot/);
+});
+
+test('Olist citations resolve to unique pinned sources with safe external links', () => {
+  const { project, content } = resolvePage('#/projects/ecommerce-power-bi-analytics');
+  const { resources, sections, metrics } = project.caseStudy;
+  const html = renderToStaticMarkup(content);
+  const ids = resources.map(resource => resource.id);
+  assert.equal(new Set(ids).size, resources.length);
+  assert.equal(new Set(resources.map(resource => resource.url)).size, resources.length);
+  assert.equal(new Set(sections.map(section => section.id)).size, sections.length);
+  assert.equal(new Set(metrics.map(metric => metric.id)).size, metrics.length);
+  for (const record of [...sections, ...metrics]) {
+    assert.ok(record.evidenceIds.length > 0);
+    for (const id of record.evidenceIds) assert.ok(ids.includes(id), `Unresolved Olist citation: ${id}`);
+  }
+  const figure = sections.find(section => section.media).media;
+  for (const url of [...resources.map(resource => resource.url), figure.sourceUrl]) {
+    assert.match(url, /^https:\/\/github\.com\/AbidsTent\/ecommerce-powerbi-analytics\/blob\/cb0bbf1e114faed20269d029df4c223fa6202c76\//);
+    const link = renderedLink(html, url);
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener noreferrer"/);
+  }
+  for (const path of ['docs/data_model.md', 'docs/metrics_and_dax.md', 'docs/data_quality.md', 'docs/insights.md', 'Olist_Ecommerce_Analytics.pbix']) {
+    assert.ok(resources.some(resource => resource.url.endsWith('/' + path)), `Missing Olist source: ${path}`);
+  }
+  renderedLink(html, 'https://github.com/AbidsTent/ecommerce-powerbi-analytics');
+});
+
+test('Olist explains metric grain, historical findings and material validation limits without claiming measured impact', () => {
+  const { project } = resolvePage('#/projects/ecommerce-power-bi-analytics');
+  const sections = new Map(project.caseStudy.sections.map(section => [section.id, section]));
+  const copy = id => [sections.get(id).body, ...(sections.get(id).bullets ?? [])].join(' ');
+  assert.match(copy('preparation-and-model'), /order_id and order_item_id/);
+  assert.match(copy('preparation-and-model'), /Count distinct order IDs/);
+  assert.match(copy('preparation-and-model'), /left outer category merge/);
+  assert.match(copy('kpi-definitions'), /excluding freight/);
+  assert.match(copy('kpi-definitions'), /not recognized accounting revenue/);
+  assert.match(copy('kpi-definitions'), /across statuses/);
+  assert.match(copy('kpi-definitions'), /delivered item revenue divided by delivered orders/);
+  const findings = copy('historical-findings');
+  assert.match(findings, /full historical dataset, with Year and Category set to All/);
+  assert.equal(sections.get('historical-findings').bullets.length, 3);
+  for (const observation of ['São Paulo (SP)', 'Rio de Janeiro (RJ)', 'Health Beauty', 'R$1.23M', 'November 2017', 'R$987.8K', 'partial months']) {
+    assert.ok(findings.includes(observation), `Missing scoped historical observation: ${observation}`);
+  }
+  const limits = copy('scope-and-validation');
+  assert.match(limits, /insight panel stays fixed/);
+  assert.match(limits, /not evaluated DAX/);
+  assert.match(limits, /relationship settings, slicer propagation, category-contribution denominators and refresh/);
+  assert.match(limits, /CSV reconciliations were not rerun/);
+  assert.equal(sections.get('reporting-uses').evidenceStatus, 'PROPOSED');
+  assert.match(copy('reporting-uses'), /could support/);
+  assert.match(copy('reporting-uses'), /not measured improvements/);
+});
+
 test('Finmate uses the three reviewed local screenshots with captions, alt text and implementation sources', async () => {
   const { project, content } = resolvePage('#/projects/finmate');
   const media = project.caseStudy.sections.flatMap(section => section.media ? [section.media] : []);

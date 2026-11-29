@@ -266,15 +266,96 @@ const records = [
     githubUrl: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics',
     featured: true,
     caseStudy: {
-      sections: [
+      executiveSummary: 'Developed a Power BI report for historical Brazilian Olist marketplace data, combining an Executive Overview with analysis and validation views. The documented model connects orders, item lines, customers, products, category translations and a date table. KPI cards, purchase-month trends and geographic/category comparisons address how delivered item value is distributed and how order counts should be interpreted.',
+      metrics: [
         {
-          title: 'Report and model',
-          body: 'The model distinguishes orders from order items and includes customers, products, translated categories, and a date table. The report includes a monthly trend, state comparisons, and year and category filters.',
-          media: olistOverview,
+          id: 'report-pages', value: '2', label: 'Saved report pages',
+          qualifier: 'Executive Overview and Page 1; the latter contains analysis and validation views.',
+          evidenceIds: ['report-artifact'],
         },
         {
-          title: 'Metric scope',
-          body: 'Delivered item revenue sums item prices for delivered orders and excludes freight. Refresh behavior and the exact embedded measures still need verification in Power BI Desktop.',
+          id: 'overview-kpis', value: '4', label: 'Executive Overview KPI cards',
+          qualifier: 'Delivered item revenue, delivered orders, orders with items and average order value.',
+          evidenceIds: ['report-artifact'],
+        },
+      ],
+      sections: [
+        {
+          id: 'business-questions', kind: 'problem', title: 'Business questions',
+          body: 'The analytical scenario is a marketplace reporting review: how does delivered item value change over time, which customer states and product categories lead, and how do delivered orders differ from orders with item records? The report provides a consistent view of these questions using the public Olist dataset, rather than a live client engagement.',
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['project-context'],
+        },
+        {
+          id: 'preparation-and-model', kind: 'technicalImplementation', title: 'Data preparation and model',
+          body: 'The documented Power Query workflow profiles missing values and combines orders, order items, customers, products and a Portuguese-to-English category lookup. The saved report binds visuals to customer state, category_display_name and DimDate fields.',
+          bullets: [
+            'Preserve grain: an order header represents one order; an item row is identified by order_id and order_item_id. Count distinct order IDs across item joins so multi-line orders are not counted repeatedly.',
+            'Retain products through a left outer category merge, including those without an English match. The readable category_display_name supports category comparisons without treating a missing translation as a missing product.',
+            'Associate customer state through orders and product categories through item lines. DimDate supports purchase-period grouping. Documented quality checks cover key uniqueness, join coverage, missing dates and category completeness.',
+          ],
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['data-model', 'data-quality'],
+        },
+        {
+          id: 'kpi-definitions', kind: 'technicalImplementation', title: 'KPI definitions and grain',
+          body: 'Measure bindings in the PBIX confirm the named KPIs; the metric documentation explains their business definitions. Monetary values are in BRL.',
+          bullets: [
+            'Delivered item revenue sums item prices for orders with delivered status, excluding freight. It represents historical item value under that status rule, not recognized accounting revenue.',
+            'Delivered orders counts distinct orders with delivered status. Orders with items counts distinct order IDs with matching item lines, across statuses. These are different populations; average order value uses delivered item revenue divided by delivered orders.',
+            'The trend groups by purchase month, using the recorded delivered outcome. State and category comparisons aggregate the same delivered item-value measure. Price and freight remain separate item-grain amounts.',
+          ],
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['metric-definitions', 'report-artifact'],
+        },
+        {
+          id: 'executive-overview', kind: 'results', title: 'Executive Overview',
+          body: 'The delivered overview combines four headline KPIs, a monthly trend, a customer-state comparison and a Top 10 product-category chart with Year and Category slicers. Page 1 contains supporting analysis and validation visuals, including order-status, revenue and month-over-month checks.',
+          media: olistOverview,
+          evidenceStatus: 'VERIFIED', evidenceIds: ['report-artifact'],
+        },
+        {
+          id: 'historical-findings', kind: 'results', title: 'Historical findings',
+          body: 'For the full historical dataset, with Year and Category set to All, the saved report and recorded findings show:',
+          bullets: [
+            'Geography: comparing delivered item value by customer state places São Paulo (SP) first, followed by Rio de Janeiro (RJ). This identifies geographic concentration by customer location, rather than seller location or regional profitability.',
+            'Categories: Health Beauty leads at approximately R$1.23M, ahead of Watches Gifts. The ranking answers where delivered item value is concentrated; it does not rank margins or units sold.',
+            'Time: November 2017 is the documented peak purchase month at approximately R$987.8K, followed by fluctuations through 2018. This highlights a period for further investigation without attributing a cause; partial months at the historical window’s edges require care.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['recorded-findings'],
+        },
+        {
+          id: 'reporting-uses', kind: 'businessValue', title: 'Potential reporting uses',
+          body: 'The overview could support historical revenue monitoring, regional comparisons and category prioritization. Shared definitions for delivered value and order populations could make recurring reporting more consistent. These are analytical uses, not measured improvements to Olist’s sales, costs or operations.',
+          evidenceStatus: 'PROPOSED', evidenceIds: ['metric-definitions', 'recorded-findings'],
+        },
+        {
+          id: 'scope-and-validation', kind: 'lessonsLearned', title: 'Scope & Validation',
+          body: 'This is a historical public-dataset report. Its written insight panel stays fixed for the full dataset as slicers change. The PBIX inspection verifies saved pages, visuals and measure references, not evaluated DAX. Exact embedded expressions, relationship settings, slicer propagation, category-contribution denominators and refresh need Power BI Desktop validation. Documented CSV reconciliations were not rerun in this portfolio review; no production deployment or business impact is claimed.',
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['data-model', 'metric-definitions', 'data-quality', 'recorded-findings'],
+        },
+      ],
+      resources: [
+        {
+          id: 'project-context', label: 'Project overview and dataset provenance',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/README.md',
+        },
+        {
+          id: 'data-model', label: 'Data model and grain',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/data_model.md',
+        },
+        {
+          id: 'metric-definitions', label: 'Metric definitions and DAX concepts',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/metrics_and_dax.md',
+        },
+        {
+          id: 'data-quality', label: 'Data quality and reconciliation',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/data_quality.md',
+        },
+        {
+          id: 'recorded-findings', label: 'Historical findings and interpretation',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/insights.md',
+        },
+        {
+          id: 'report-artifact', label: 'Saved Power BI report',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/Olist_Ecommerce_Analytics.pbix',
         },
       ],
     },

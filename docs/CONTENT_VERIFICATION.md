@@ -104,7 +104,11 @@ components, routing and analytics are preserved.
 
 ### E-commerce Power BI Analytics
 
-Reviewed revision: `cb0bbf1e114faed20269d029df4c223fa6202c76`.
+Phase 3B review (2026-11-29): latest `main` revision remains
+`cb0bbf1e114faed20269d029df4c223fa6202c76`. The GitHub branch, complete tree
+and commit history were inspected read-only. Cached README, provenance, dictionary,
+model, metric, quality and findings documents, PBIX and screenshot matched the
+revision's Git blob hashes. No source repository files were changed.
 
 Sources:
 
@@ -114,24 +118,61 @@ Sources:
 - [Data quality](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/data_quality.md),
   [insights](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/insights.md),
   [inspected Executive Overview image](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/screenshots/executive_overview.png).
-- [Saved PBIX artifact](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/Olist_Ecommerce_Analytics.pbix) (presence verified, not executed).
+- [Dataset provenance](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/data/README.md)
+  and [data dictionary](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/data_dictionary.md).
+- [Saved PBIX artifact](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/Olist_Ecommerce_Analytics.pbix)
+  and [initial artifact upload](https://github.com/AbidsTent/ecommerce-powerbi-analytics/commit/6b8ce75770ce53ea32feda88b9b926ca943aefa5).
+- [Phase 1 source register O1–O7](PORTFOLIO_V3_EVIDENCE.md#e-commerce-power-bi-analytics-o1o7)
+  retains the evidence classifications and withheld claims.
 
-Verified: historical Brazilian Olist marketplace data; order and item grain;
-orders, items, customers, products, category translations, and date table;
-documented Power Query preparation and unmatched-category handling. The source
-image visibly contains KPI cards, monthly trend, state comparison, top categories,
-and Year/Category slicers. The documentation describes a separate validation page.
-Deliverables include the PBIX, source screenshot, data dictionary, model, metric,
-data-quality, and insight documents.
+**Artifact verification:** read-only PBIX ZIP inspection finds two
+`Report/definition/pages/*/page.json` files: `Page 1` and `Executive Overview`,
+both 1920 × 1080. Executive Overview has four `cardVisual` definitions bound to
+Delivered Item Revenue, Delivered Orders, Orders With Items and Average Order
+Value. Page 1 contains tables, cards, a trend and category/status analysis
+bindings, including month-over-month measure references. Two pages does not
+mean two equally polished executive dashboards, and four KPI cards does not
+mean four pages. These are the two qualified structural metric cards used in
+the case study, not business-performance metrics.
 
-Limits: delivered item revenue sums delivered item prices, excludes freight, and
-is not accounting revenue or a claimed business improvement. Exact embedded DAX,
-active relationships/cross-filter directions, category-contribution denominator
-under slicers, and refresh remain unverified in Desktop. The repository's DAX
-examples are conceptual; specific functions are not asserted as recovered PBIX
-expressions. CSV checks documented by the repository were not rerun here.
-Static insight text does not dynamically update with slicers. No financial KPI
-numbers are copied into the portfolio as personal achievements.
+**Documented preparation/model:** historical Brazilian Olist public marketplace
+CSVs from Kaggle; orders and items at distinct grains, customers, products,
+Portuguese-to-English category translation and DimDate. The README describes
+Power Query missing-value profiling and a left outer category merge; report
+bindings reference `category_display_name`. The model/quality documents describe
+join coverage, key uniqueness, missing dates/categories and preserving unmatched
+products. Saved relationship settings and exact Power Query output were not
+independently inspected. No star schema, cardinalities or specific fallback
+expression is asserted as verified implementation.
+
+**Metric interpretation:** delivered item revenue sums delivered-order item
+prices, excludes freight and is not recognized accounting revenue. Delivered
+orders and orders with items are different order populations; documented AOV
+divides delivered item revenue by delivered orders. State comes from customer
+location, categories from products, and the trend groups by purchase month with
+the recorded delivered outcome. Item-level row counts must not inflate distinct
+order counts. Metric documentation discusses DAX concepts; named PBIX measure
+bindings do not establish exact expressions or evaluated results.
+
+**Historical findings:** the existing 1828 × 1026 screenshot, Year and Category
+both All, supports SP leading RJ, Health Beauty leading Watches Gifts at about
+R$1.23M, and approximately R$987.8K for November 2017. The insights document
+identifies that month as the supplied-data peak. New copy uses rounded,
+screenshot-supported amounts, not the more precise documented CSV results.
+Findings explain customer geography, item-value rather than margin/volume, and
+partial historical-window boundaries. The screenshot, alt text, caption,
+attribution and full-size link are unchanged; no new media was imported.
+
+**Scope and withheld claims:** exact embedded DAX, active relationships and
+cross-filter directions, slicer propagation, category-contribution denominator,
+refresh and independently reproduced CSV reconciliations remain Desktop/data
+validation gaps. The static insight panel describes the full dataset regardless
+of slicers. These limits appear together in the public Scope & Validation
+section. No realized sales uplift, cost savings, adoption, live client engagement,
+production deployment or personal troubleshooting story is claimed. Commit
+`6b8ce75` by AbidsTent supports the artifact upload; sole authorship of every
+transformation/measure and individual development challenges require owner
+confirmation. Reporting uses remain explicitly potential, not measured impact.
 
 ### Urban Mobility Data Platform
 

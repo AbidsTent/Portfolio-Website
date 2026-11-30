@@ -266,15 +266,96 @@ const records = [
     githubUrl: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics',
     featured: true,
     caseStudy: {
-      sections: [
+      executiveSummary: 'Developed a Power BI report for historical Brazilian Olist marketplace data, combining an Executive Overview with analysis and validation views. The documented model connects orders, item lines, customers, products, category translations and a date table. KPI cards, purchase-month trends and geographic/category comparisons address how delivered item value is distributed and how order counts should be interpreted.',
+      metrics: [
         {
-          title: 'Report and model',
-          body: 'The model distinguishes orders from order items and includes customers, products, translated categories, and a date table. The report includes a monthly trend, state comparisons, and year and category filters.',
-          media: olistOverview,
+          id: 'report-pages', value: '2', label: 'Saved report pages',
+          qualifier: 'Executive Overview and Page 1; the latter contains analysis and validation views.',
+          evidenceIds: ['report-artifact'],
         },
         {
-          title: 'Metric scope',
-          body: 'Delivered item revenue sums item prices for delivered orders and excludes freight. Refresh behavior and the exact embedded measures still need verification in Power BI Desktop.',
+          id: 'overview-kpis', value: '4', label: 'Executive Overview KPI cards',
+          qualifier: 'Delivered item revenue, delivered orders, orders with items and average order value.',
+          evidenceIds: ['report-artifact'],
+        },
+      ],
+      sections: [
+        {
+          id: 'business-questions', kind: 'problem', title: 'Business questions',
+          body: 'The analytical scenario is a marketplace reporting review: how does delivered item value change over time, which customer states and product categories lead, and how do delivered orders differ from orders with item records? The report provides a consistent view of these questions using the public Olist dataset, rather than a live client engagement.',
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['project-context'],
+        },
+        {
+          id: 'preparation-and-model', kind: 'technicalImplementation', title: 'Data preparation and model',
+          body: 'The documented Power Query workflow profiles missing values and combines orders, order items, customers, products and a Portuguese-to-English category lookup. The saved report binds visuals to customer state, category_display_name and DimDate fields.',
+          bullets: [
+            'Preserve grain: an order header represents one order; an item row is identified by order_id and order_item_id. Count distinct order IDs across item joins so multi-line orders are not counted repeatedly.',
+            'Retain products through a left outer category merge, including those without an English match. The readable category_display_name supports category comparisons without treating a missing translation as a missing product.',
+            'Associate customer state through orders and product categories through item lines. DimDate supports purchase-period grouping. Documented quality checks cover key uniqueness, join coverage, missing dates and category completeness.',
+          ],
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['data-model', 'data-quality'],
+        },
+        {
+          id: 'kpi-definitions', kind: 'technicalImplementation', title: 'KPI definitions and grain',
+          body: 'Measure bindings in the PBIX confirm the named KPIs; the metric documentation explains their business definitions. Monetary values are in BRL.',
+          bullets: [
+            'Delivered item revenue sums item prices for orders with delivered status, excluding freight. It represents historical item value under that status rule, not recognized accounting revenue.',
+            'Delivered orders counts distinct orders with delivered status. Orders with items counts distinct order IDs with matching item lines, across statuses. These are different populations; average order value uses delivered item revenue divided by delivered orders.',
+            'The trend groups by purchase month, using the recorded delivered outcome. State and category comparisons aggregate the same delivered item-value measure. Price and freight remain separate item-grain amounts.',
+          ],
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['metric-definitions', 'report-artifact'],
+        },
+        {
+          id: 'executive-overview', kind: 'results', title: 'Executive Overview',
+          body: 'The delivered overview combines four headline KPIs, a monthly trend, a customer-state comparison and a Top 10 product-category chart with Year and Category slicers. Page 1 contains supporting analysis and validation visuals, including order-status, revenue and month-over-month checks.',
+          media: olistOverview,
+          evidenceStatus: 'VERIFIED', evidenceIds: ['report-artifact'],
+        },
+        {
+          id: 'historical-findings', kind: 'results', title: 'Historical findings',
+          body: 'For the full historical dataset, with Year and Category set to All, the saved report and recorded findings show:',
+          bullets: [
+            'Geography: comparing delivered item value by customer state places São Paulo (SP) first, followed by Rio de Janeiro (RJ). This identifies geographic concentration by customer location, rather than seller location or regional profitability.',
+            'Categories: Health Beauty leads at approximately R$1.23M, ahead of Watches Gifts. The ranking answers where delivered item value is concentrated; it does not rank margins or units sold.',
+            'Time: November 2017 is the documented peak purchase month at approximately R$987.8K, followed by fluctuations through 2018. This highlights a period for further investigation without attributing a cause; partial months at the historical window’s edges require care.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['recorded-findings'],
+        },
+        {
+          id: 'reporting-uses', kind: 'businessValue', title: 'Potential reporting uses',
+          body: 'The overview could support historical revenue monitoring, regional comparisons and category prioritization. Shared definitions for delivered value and order populations could make recurring reporting more consistent. These are analytical uses, not measured improvements to Olist’s sales, costs or operations.',
+          evidenceStatus: 'PROPOSED', evidenceIds: ['metric-definitions', 'recorded-findings'],
+        },
+        {
+          id: 'scope-and-validation', kind: 'lessonsLearned', title: 'Scope & Validation',
+          body: 'This is a historical public-dataset report. Its written insight panel stays fixed for the full dataset as slicers change. The PBIX inspection verifies saved pages, visuals and measure references, not evaluated DAX. Exact embedded expressions, relationship settings, slicer propagation, category-contribution denominators and refresh need Power BI Desktop validation. Documented CSV reconciliations were not rerun in this portfolio review; no production deployment or business impact is claimed.',
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['data-model', 'metric-definitions', 'data-quality', 'recorded-findings'],
+        },
+      ],
+      resources: [
+        {
+          id: 'project-context', label: 'Project overview and dataset provenance',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/README.md',
+        },
+        {
+          id: 'data-model', label: 'Data model and grain',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/data_model.md',
+        },
+        {
+          id: 'metric-definitions', label: 'Metric definitions and DAX concepts',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/metrics_and_dax.md',
+        },
+        {
+          id: 'data-quality', label: 'Data quality and reconciliation',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/data_quality.md',
+        },
+        {
+          id: 'recorded-findings', label: 'Historical findings and interpretation',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/insights.md',
+        },
+        {
+          id: 'report-artifact', label: 'Saved Power BI report',
+          url: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/Olist_Ecommerce_Analytics.pbix',
         },
       ],
     },
@@ -286,25 +367,106 @@ const records = [
     category: 'Data engineering',
     artwork: 'mobility',
     cardSummary: 'A Databricks and PySpark notebook for profiling NYC yellow taxi trip data.',
-    summary: 'An in-progress Databricks project with a PySpark notebook for profiling January 2025 NYC yellow taxi trip data.',
+    summary: 'A Databricks and PySpark lakehouse pipeline prototype for January 2025 NYC yellow-taxi data, with Bronze/Silver/Gold notebook implementations and file-level ingestion controls.',
     stack: ['Python', 'PySpark', 'Databricks', 'Parquet'],
     status: 'In Progress',
     githubUrl: 'https://github.com/AbidsTent/urban-mobility-data-platform',
     featured: true,
     caseStudy: {
+      executiveSummary: 'Developed a Databricks and PySpark lakehouse pipeline prototype for NYC yellow-taxi data, with implemented notebook components for Parquet profiling, Bronze/Silver/Gold Delta Lake processing, file-level ingestion controls and stage reconciliation. Transformations classify data quality, Spark SQL defines analytical marts, and manifest notebooks register source fingerprints and publication state.',
       sections: [
         {
-          title: 'Source profiling',
-          body: 'The notebook defines checks for missing values, trip timestamps, duration, distance, fares, vendors, and payment codes. It reads source Parquet from a Databricks volume.',
+          id: 'engineering-objective', kind: 'problem', title: 'Engineering problem and scope',
+          body: 'Public taxi-trip files need traceability, explicit quality rules and consistent analytical structures before downstream reporting. The prototype separates ingestion, classification, modeling and reconciliation for a January 2025 batch, with file-version controls to distinguish new work from an already published source.',
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['file-version-design', 'manifest-controls'],
         },
         {
-          title: 'Current scope',
-          body: 'The notebook and pipeline scaffold are in the repository. Recorded profiling results and an end-to-end ingestion run are still pending.',
+          id: 'source-profiling', kind: 'technicalImplementation', title: 'Data source and profiling',
+          body: 'The profiling notebook reads January 2025 NYC TLC yellow-taxi Parquet from a Databricks Volume. It inspects the schema, null rates, pickup/dropoff timestamps, durations, distances, fares and total amounts. Vendor-level missingness and negative amounts grouped by payment code support investigation before choosing exclusion rules. Gold also reads the TLC taxi-zone lookup CSV.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['source-profiling', 'gold-model'],
         },
         {
-          title: 'Proposed architecture',
-          body: 'The P0 design proposes a monthly flow from NYC taxi source files through ingestion, validation, and reporting.',
+          id: 'bronze-and-silver', kind: 'technicalImplementation', title: 'Bronze and Silver processing',
+          body: 'Bronze ingestion retains source columns, adds file/month/ingestion metadata and defines a managed Delta write. Silver derives trip duration and quality flags, then writes accepted and quarantined records separately.',
+          bullets: [
+            'Missing pickup or dropoff timestamps and negative durations trigger quarantine, with a reason code for review.',
+            'Zero-distance trips and negative fares are flagged and retained. Signed monetary values and missing source attributes are preserved rather than silently filled or discarded.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['bronze-ingestion', 'silver-quality'],
+        },
+        {
+          id: 'gold-model', kind: 'architecture', title: 'Gold analytical modeling',
+          body: 'The Gold notebook defines Delta dimensions, a trip-record fact and Spark SQL aggregates.',
+          bullets: [
+            'dim_date supplies January calendar attributes; dim_zone provides pickup and dropoff references to the same lookup, with an unknown member for unmatched or missing locations.',
+            'fact_yellow_trip selects accepted records whose pickup date belongs to the source month. Out-of-month records are preserved separately, and join checks compare counts and date coverage.',
+            'agg_monthly_kpi and agg_daily_pickup_zone define trip counts, recorded charges, fares, and average distance/duration. Recorded passenger charges are not operator net revenue or profit.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['gold-model'],
+        },
+        {
+          id: 'manifest-control', kind: 'technicalImplementation', title: 'Manifest and ingestion control',
+          body: 'Source registration computes SHA-256 and uses Delta MERGE to register a source-type/month/hash combination once. The precheck compares the file hash and size with the registered version.',
+          bullets: [
+            'An observed version requests processing. An already published version requires publication metadata and expected tables before emitting a should_process=false Jobs task value.',
+            'A changed file for a published month is blocked for controlled reprocessing. Publication code records PUBLISHED status, a timestamp and a Job run ID; it does not itself orchestrate the pipeline.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['manifest-controls'],
+        },
+        {
+          id: 'reconciliation', kind: 'technicalImplementation', title: 'Pipeline validation and reconciliation',
+          body: 'Assertions account for Bronze as Silver plus quarantine, and Silver as Gold fact plus out-of-month records. Financial checks compare decimal-cast fare and charge sums from in-scope Silver to Gold, then reconcile fact totals with daily and monthly aggregates. Validation code also inspects Delta history.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['gold-model', 'pipeline-validation'],
+        },
+        {
+          id: 'proposed-architecture', kind: 'architecture', title: 'Proposed architecture',
+          body: 'The retained P0 diagram shows the broader target design. Notebook code implements the layered processing and control concepts described above; the full contract gate, versioned raw-input retention, Power BI reporting and operations/recovery design remain proposed extensions.',
           media: proposedMobilityArchitecture,
+          evidenceStatus: 'PROPOSED', evidenceIds: ['file-version-design'],
+        },
+        {
+          id: 'deliverables-and-uses', kind: 'businessValue', title: 'Deliverables and potential applications',
+          body: 'The repository contains profiling, processing, manifest and validation notebooks plus design documents. A pandas analysis notebook aggregates in Spark before collecting daily data and calculating a seven-day rolling trip average and weekday/weekend labels. These definitions could support demand, trip-duration, recorded-charge and quality monitoring; no particular demand pattern or operational improvement is claimed.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['pandas-analysis', 'gold-model'],
+        },
+        {
+          id: 'scope-and-validation', kind: 'scope', title: 'Scope & Validation',
+          body: 'Status remains In Progress. This is a single-month notebook prototype with full-table overwrites, not row-level CDC or multi-month incremental publication. All nine notebooks lack saved code-cell outputs. README/run claims and documented counts are not independently verified execution evidence. A sanitized run export and Jobs task configuration are needed to validate bootstrap order, conditional skips, publication sequencing and reconciliation. Multi-month processing, failure recovery, CI and downstream Power BI reporting remain future scope.',
+          evidenceStatus: 'DOCUMENTED', evidenceIds: ['manifest-controls', 'pipeline-validation', 'file-version-design'],
+        },
+      ],
+      resources: [
+        {
+          id: 'source-profiling', label: 'Source profiling notebook',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/source_profiling.ipynb',
+        },
+        {
+          id: 'bronze-ingestion', label: 'Bronze Delta ingestion',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/bronze_ingestion.ipynb',
+        },
+        {
+          id: 'silver-quality', label: 'Silver validation and quarantine',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/silver_transformation.ipynb',
+        },
+        {
+          id: 'gold-model', label: 'Gold dimensions, fact and marts',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/gold_modeling.ipynb',
+        },
+        {
+          id: 'manifest-controls', label: 'Manifest, precheck and publication implementation',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/commit/e62e24a8d1af31e367499050bdf2bb23845a87a0',
+        },
+        {
+          id: 'pipeline-validation', label: 'Pipeline reconciliation and Delta history',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/pipeline_validation.ipynb',
+        },
+        {
+          id: 'pandas-analysis', label: 'Spark-to-pandas daily analysis',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/pandas_analysis.ipynb',
+        },
+        {
+          id: 'file-version-design', label: 'File-level ingestion design and trade-offs',
+          url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/adr/001-file-level-incremental.md',
         },
       ],
     },
@@ -319,37 +481,64 @@ const records = [
     status: 'Completed',
     githubUrl: legacyProjects.find(({ id }) => id === 1).github,
     caseStudy: {
+      executiveSummary: 'Finmate combines categorized expenses, budget summaries and investment records in a personal-finance dashboard. This completed academic team application connects a React frontend to an Express REST API and MongoDB persistence, with per-user Socket.IO notifications for expense changes.',
       sections: [
         {
-          title: 'Overview and objective',
-          body: 'Finmate brings categorized expenses, a saved budget, and investment records into one personal-finance dashboard. The academic team project connects data-entry workflows with summaries and charts so users can review their recorded spending and holdings.',
+          id: 'verified-contributions', kind: 'contributions', title: 'My verified contributions',
+          body: 'Repository commits under my account record these contributions within the academic team project:',
+          bullets: [
+            'Investment frontend (2120f72): added React investment forms, table and summary components, and updated the investment page and REST API client.',
+            'Investment backend (c19f4e2): added investment API routes and updated the Mongoose investment model and API mounting.',
+            'Expense notifications (cb8e0a8): added authenticated Socket.IO user rooms, expense-change events and the expense-page listener/reload flow.',
+          ],
+          evidenceStatus: 'VERIFIED', evidenceIds: ['investment-frontend', 'investment-backend', 'expense-notifications'],
+        },
+        {
+          id: 'dashboard-and-budget', kind: 'results', title: 'Dashboard and budget',
+          body: 'The dashboard summarizes total expenses, subscriptions, category spending and investment cost basis. Remaining budget is the saved budget minus recorded expenses. Chart.js visualizations and category breakdowns help users review their recorded spending; the budget is saved in browser localStorage.',
           media: finmateDashboard,
         },
         {
-          title: 'Expense tracking and reporting',
-          body: 'Users can add, edit, and delete expenses with a title, category, amount, and date. The dashboard calculates spending totals, remaining budget, category breakdowns, and investment cost basis. The recording demonstrates expense changes updating across two open tabs; the source implements these notifications with Socket.IO.',
+          id: 'expense-management', kind: 'technicalImplementation', title: 'Expense management',
+          body: 'Users can add, edit and delete expenses with a title, category, amount and date. The expense page combines these records with spending totals, a category breakdown and the saved budget.',
           media: finmateExpenseEntry,
         },
         {
-          title: 'Investment records',
-          body: 'The walkthrough demonstrates adding, editing, and deleting holdings. Each record captures a ticker, shares, purchase price, and optional current price and purchase date. Portfolio value and profit/loss use the prices entered by the user.',
+          id: 'investment-records', kind: 'technicalImplementation', title: 'Investment records',
+          body: 'Users can add, edit and delete holdings with a ticker, shares, purchase price, and optional current price and purchase date. Summary/table components calculate cost basis, portfolio value and profit/loss. Portfolio value and profit/loss use the prices entered by the user.',
           media: finmateInvestmentEntry,
         },
         {
-          title: 'Frontend and backend architecture',
-          body: 'React Router connects the dashboard, expense, investment, login, and registration pages. The frontend calls an Express REST API. Source code implements JWT authentication, bcrypt password hashing, and user-scoped queries through Mongoose models for MongoDB.',
+          id: 'technical-architecture', kind: 'architecture', title: 'Technical architecture',
+          body: 'The React frontend calls an Express REST API. MongoDB/Mongoose persists expense and investment records. Source code implements JWT authentication, bcrypt password hashing and user-scoped queries. React Router connects dashboard, expense, investment and account pages.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['application-server'],
         },
         {
-          title: 'Persistence and demonstrated workflow',
-          body: 'The recorded local walkthrough shows login, account creation, expense updates, investment actions, and MongoDB Compass views of stored users and expenses. The source stores expense and investment records in MongoDB and keeps each user’s budget in browser localStorage.',
+          id: 'expense-notifications', kind: 'results', title: 'Expense notifications and demonstration',
+          body: 'Expense changes emit expense:changed events into authenticated, user-specific Socket.IO rooms. The expense-page listener reloads records after a change. The previously reviewed local walkthrough demonstrated login, account creation, expense/investment actions and expense updates across two open tabs.',
+          evidenceStatus: 'VERIFIED', evidenceIds: ['expense-notifications', 'application-server'],
         },
         {
-          title: 'Recorded contributions',
-          body: 'Repository commits under my account add the React investment forms, table, summary components and API client, update the investment API, and implement Socket.IO expense notifications. This work was part of the academic team project.',
+          id: 'scope-and-validation', kind: 'scope', title: 'Scope & Validation',
+          body: 'Completed refers to the academic team application demonstrated in the previously reviewed walkthrough. Investment prices are entered manually, and budgets remain browser-local. Broader individual feature ownership still needs confirmation; the listed commits do not establish ownership of account authentication or original expense CRUD. Public deployment and production security hardening require separate validation. The approved screenshots show an empty dashboard and blank forms, not financial outcomes.',
+        },
+      ],
+      resources: [
+        {
+          id: 'investment-frontend', label: 'Investment frontend contribution',
+          url: 'https://github.com/AbidsTent/finmate/commit/2120f72a7f4526da9b6a05b660f2ac01547bf5ad',
         },
         {
-          title: 'Academic scope and limitations',
-          body: 'Completion refers to the academic application demonstrated in the recording. Investment prices are entered manually, and budgets remain browser-local. The repository describes team collaboration; broader individual feature ownership still needs confirmation. Public deployment and production security hardening require separate validation.',
+          id: 'investment-backend', label: 'Investment backend contribution',
+          url: 'https://github.com/AbidsTent/finmate/commit/c19f4e2aa004ccde2d0c67a70c0a251f3b339afd',
+        },
+        {
+          id: 'expense-notifications', label: 'Expense notification contribution',
+          url: 'https://github.com/AbidsTent/finmate/commit/cb8e0a8ea9a82af503548634767901d45a607713',
+        },
+        {
+          id: 'application-server', label: 'Express API and Socket.IO server',
+          url: 'https://github.com/AbidsTent/finmate/blob/88b211dd12b3ca28f20bed3e8f0baebc3065ff39/backend/server.js',
         },
       ],
     },

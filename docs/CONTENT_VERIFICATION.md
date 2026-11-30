@@ -104,7 +104,11 @@ components, routing and analytics are preserved.
 
 ### E-commerce Power BI Analytics
 
-Reviewed revision: `cb0bbf1e114faed20269d029df4c223fa6202c76`.
+Phase 3B review (2026-11-29): latest `main` revision remains
+`cb0bbf1e114faed20269d029df4c223fa6202c76`. The GitHub branch, complete tree
+and commit history were inspected read-only. Cached README, provenance, dictionary,
+model, metric, quality and findings documents, PBIX and screenshot matched the
+revision's Git blob hashes. No source repository files were changed.
 
 Sources:
 
@@ -114,55 +118,206 @@ Sources:
 - [Data quality](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/data_quality.md),
   [insights](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/insights.md),
   [inspected Executive Overview image](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/screenshots/executive_overview.png).
-- [Saved PBIX artifact](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/Olist_Ecommerce_Analytics.pbix) (presence verified, not executed).
+- [Dataset provenance](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/data/README.md)
+  and [data dictionary](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/docs/data_dictionary.md).
+- [Saved PBIX artifact](https://github.com/AbidsTent/ecommerce-powerbi-analytics/blob/cb0bbf1e114faed20269d029df4c223fa6202c76/Olist_Ecommerce_Analytics.pbix)
+  and [initial artifact upload](https://github.com/AbidsTent/ecommerce-powerbi-analytics/commit/6b8ce75770ce53ea32feda88b9b926ca943aefa5).
+- [Phase 1 source register O1–O7](PORTFOLIO_V3_EVIDENCE.md#e-commerce-power-bi-analytics-o1o7)
+  retains the evidence classifications and withheld claims.
 
-Verified: historical Brazilian Olist marketplace data; order and item grain;
-orders, items, customers, products, category translations, and date table;
-documented Power Query preparation and unmatched-category handling. The source
-image visibly contains KPI cards, monthly trend, state comparison, top categories,
-and Year/Category slicers. The documentation describes a separate validation page.
-Deliverables include the PBIX, source screenshot, data dictionary, model, metric,
-data-quality, and insight documents.
+**Artifact verification:** read-only PBIX ZIP inspection finds two
+`Report/definition/pages/*/page.json` files: `Page 1` and `Executive Overview`,
+both 1920 × 1080. Executive Overview has four `cardVisual` definitions bound to
+Delivered Item Revenue, Delivered Orders, Orders With Items and Average Order
+Value. Page 1 contains tables, cards, a trend and category/status analysis
+bindings, including month-over-month measure references. Two pages does not
+mean two equally polished executive dashboards, and four KPI cards does not
+mean four pages. These are the two qualified structural metric cards used in
+the case study, not business-performance metrics.
 
-Limits: delivered item revenue sums delivered item prices, excludes freight, and
-is not accounting revenue or a claimed business improvement. Exact embedded DAX,
-active relationships/cross-filter directions, category-contribution denominator
-under slicers, and refresh remain unverified in Desktop. The repository's DAX
-examples are conceptual; specific functions are not asserted as recovered PBIX
-expressions. CSV checks documented by the repository were not rerun here.
-Static insight text does not dynamically update with slicers. No financial KPI
-numbers are copied into the portfolio as personal achievements.
+**Documented preparation/model:** historical Brazilian Olist public marketplace
+CSVs from Kaggle; orders and items at distinct grains, customers, products,
+Portuguese-to-English category translation and DimDate. The README describes
+Power Query missing-value profiling and a left outer category merge; report
+bindings reference `category_display_name`. The model/quality documents describe
+join coverage, key uniqueness, missing dates/categories and preserving unmatched
+products. Saved relationship settings and exact Power Query output were not
+independently inspected. No star schema, cardinalities or specific fallback
+expression is asserted as verified implementation.
+
+**Metric interpretation:** delivered item revenue sums delivered-order item
+prices, excludes freight and is not recognized accounting revenue. Delivered
+orders and orders with items are different order populations; documented AOV
+divides delivered item revenue by delivered orders. State comes from customer
+location, categories from products, and the trend groups by purchase month with
+the recorded delivered outcome. Item-level row counts must not inflate distinct
+order counts. Metric documentation discusses DAX concepts; named PBIX measure
+bindings do not establish exact expressions or evaluated results.
+
+**Historical findings:** the existing 1828 × 1026 screenshot, Year and Category
+both All, supports SP leading RJ, Health Beauty leading Watches Gifts at about
+R$1.23M, and approximately R$987.8K for November 2017. The insights document
+identifies that month as the supplied-data peak. New copy uses rounded,
+screenshot-supported amounts, not the more precise documented CSV results.
+Findings explain customer geography, item-value rather than margin/volume, and
+partial historical-window boundaries. The screenshot, alt text, caption,
+attribution and full-size link are unchanged; no new media was imported.
+
+**Scope and withheld claims:** exact embedded DAX, active relationships and
+cross-filter directions, slicer propagation, category-contribution denominator,
+refresh and independently reproduced CSV reconciliations remain Desktop/data
+validation gaps. The static insight panel describes the full dataset regardless
+of slicers. These limits appear together in the public Scope & Validation
+section. No realized sales uplift, cost savings, adoption, live client engagement,
+production deployment or personal troubleshooting story is claimed. Commit
+`6b8ce75` by AbidsTent supports the artifact upload; sole authorship of every
+transformation/measure and individual development challenges require owner
+confirmation. Reporting uses remain explicitly potential, not measured impact.
 
 ### Urban Mobility Data Platform
 
-Reviewed revision: `811af309b917548f25b5b6a59c2bc812beec2327`.
+Phase 3C review: November 29, 2026. Latest inspected `main` remains
+`861ec6750edff728994c5d437370840a96fa34f4`, the revision already recorded in
+the [U1–U11 evidence register](PORTFOLIO_V3_EVIDENCE.md#urban-mobility-data-platform-u1u11).
+This supersedes this section's older profiling-only review at `811af30`.
+The source repository was inspected read-only; it was not executed or modified.
 
-Sources:
+Method: checked the live branch, complete untruncated Git tree and recent commit
+history. All 26 nonempty files in the existing temporary snapshot matched current
+Git blob hashes; the remaining tree files are empty scaffold placeholders.
+Read all nine notebooks' code/Markdown and inspected output metadata, README,
+specification, architecture, ADR, progress, profile and evidence directory.
+No new saved execution evidence was discovered beyond the Phase 1 audit.
 
-- [README](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/README.md),
-  [profiling notebook](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/notebooks/01_source_profiling.ipynb).
-- [Progress log](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/docs/progress.md),
-  [source profile](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/docs/source_profile_2025_01.md),
-  [incremental-ingestion decision](https://github.com/AbidsTent/urban-mobility-data-platform/blob/811af309b917548f25b5b6a59c2bc812beec2327/docs/adr/001-file-level-incremental.md).
+Pinned sources:
 
-Verified: public repository, foundation scaffold, Python/PySpark source-profiling
-notebook reading January 2025 yellow taxi Parquet from a Databricks volume.
-Notebook code defines null, timestamp/duration, distance, fare/sign, vendor, and
-payment checks. Databricks-specific notebook metadata and paths support the
-limited “Databricks notebooks” label, not a deployed platform claim.
+- [README](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/README.md),
+  [project specification](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/PROJECT_SPEC.md),
+  [proposed architecture](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/architecture.md),
+  [file-level ADR](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/adr/001-file-level-incremental.md).
+- [Profiling](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/source_profiling.ipynb),
+  [Bronze](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/bronze_ingestion.ipynb),
+  [Silver](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/silver_transformation.ipynb),
+  [Gold](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/gold_modeling.ipynb).
+- [Manifest registration](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/source_manifest.ipynb),
+  [source precheck](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/source_precheck.ipynb),
+  [manifest publication](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/publish_manifest.ipynb),
+  [pipeline validation](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/pipeline_validation.ipynb),
+  [pandas analysis](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/notebooks/pandas_analysis.ipynb).
+- [Progress](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/progress.md),
+  [stale profile template](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/source_profile_2025_01.md),
+  [evidence placeholder](https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/evidence/README.md).
 
-Limits: code cells have no saved outputs and execution counts are zero. Markdown
-findings are not treated as validated profiling results. Progress notes say
-profiling has not occurred; the source-profile file mixes unanalysed/TBD text with
-filled values. No profiling totals, hashes, timings, or business findings are
-claimed. Pipeline directories are mostly scaffolding. Bronze/Silver/Gold,
-Delta tables, SHA-256 manifests, monthly publication registry, quality gates,
-Power BI reporting, and performance work are plans. Proposed file-level change
-detection is not row-level CDC. Status remains **In Progress**.
+**Verified implementation, not verified execution:**
+
+| Component | Inspected code and boundary |
+| --- | --- |
+| Profiling | Reads January 2025 TLC Parquet from a Databricks Volume; inspects schema, nulls, timestamps/durations, distance and monetary extremes, vendor missingness and payment-code grouping. This is not a complete schema-contract gate or validation of every vendor/payment code. |
+| Bronze | Retains raw source columns, adds file/month/ingestion timestamp and writes a managed Delta table with overwrite mode. Assertions compare source/saved counts and columns. No immutable, version-addressed Bronze storage is demonstrated by this write. |
+| Silver | Derives duration; quarantines missing timestamps or negative durations with reason codes. Zero distance and negative fare are retained with flags. Zero duration is not quarantined by the current rule. Accepted and quarantine tables use Delta overwrite. |
+| Gold | Defines `dim_date`, `dim_zone`, `fact_yellow_trip`, `agg_monthly_kpi` and `agg_daily_pickup_zone`. Pickup/dropoff roles share the zone lookup, with an unknown member. January pickup scope is enforced; excluded source-month records are retained in a separate Silver table. Joins and decimal financial sums have assertions. Fact grain is accepted source records, not guaranteed unique physical trips. |
+| Manifest | Computes SHA-256; Delta MERGE registers source type/month/hash. Precheck also compares file size and requires an exactly registered version. Published versions require timestamps, run IDs and expected tables before `should_process=false` is emitted through Jobs task values. Changed content for a published month raises an error, rather than automatically replacing the month. |
+| Publication | Requires a numeric Job run ID, adds `published_run_id` if needed, and transitions OBSERVED to PUBLISHED with timestamp/run ID. It is a control-record update, not proof of validated task order or atomic multi-table publication. |
+| Validation | Asserts Bronze = Silver + quarantine and Silver = fact + out-of-month rows. Gold/validation code compares in-scope Silver/fact financial sums and fact/daily/monthly totals using decimal casts. Delta history is inspected; history print statements alone do not prove a successful skip. |
+| pandas | Aggregates daily totals in Spark before `toPandas()`, derives a seven-day rolling average and weekday/weekend labels. No saved display establishes an actual demand finding. |
+
+**Execution and metric decisions:** all nine notebooks have empty saved code-cell
+outputs and execution counts of zero. README and Markdown claim operational runs,
+but no committed Jobs task graph/configuration, run export, table snapshot,
+passing output, result chart or dashboard was found. Do not publish 3.47M
+processed records, 20 source columns, reject counts, financial totals,
+zero-difference results, run counts, replay success or performance improvements.
+Even the defensible Gold structural count (two dimensions, one fact, two marts)
+is explained through named code targets rather than new metric cards. Status
+remains **In Progress**; no verified execution metrics are proposed in Phase 3C.
+
+**Reproducibility/design gaps:** the January data-layer writes are full-table
+overwrites, not multi-month partition publication or row-level CDC. Registration
+must precede the precheck; publication adds a run-ID column not present in the
+initial manifest DDL. A sanitized Jobs configuration and fresh-environment run
+are needed to validate bootstrap, branch conditions, validation-before-publication
+order and failure recovery. These are validation questions, not asserted runtime
+failures. The source-profile template still mixes “Not analyzed yet”/TBD with
+counts and a 57,772-byte size; manifest code asserts 59,158,238 bytes. No source
+hash, size or documented result is promoted to a verified portfolio outcome.
+
+**Contribution evidence:** non-merge commits under AbidsTent add
+[Silver code](https://github.com/AbidsTent/urban-mobility-data-platform/commit/88f6d4ac991c363d5955443f2866a3ac7f049fdd),
+[Gold code](https://github.com/AbidsTent/urban-mobility-data-platform/commit/82d6fb72d02cfb1bef6f6804015e11d25eed46bc)
+and [manifest/skip code](https://github.com/AbidsTent/urban-mobility-data-platform/commit/e62e24a8d1af31e367499050bdf2bb23845a87a0).
+Their file blobs match the current tree. The latter groups the three control
+notebooks and validation changes into one public resource to reduce link clutter.
+These support code milestones, not personal debugging stories, sole ownership
+of all design decisions or proof of operational success. Stronger personal
+claims require owner confirmation.
+
+**Diagram and presentation:** the original 2107 × 369 SVG, proposed caption,
+alt text, full-size control and attribution to `811af30` are preserved. The
+broader P0 flow includes a contract gate, retained raw file versions, Power BI and
+operations/recovery beyond the demonstrated notebook code. It stays explicitly
+proposed. A future owner-approved revision could distinguish implemented
+notebook stages/control checks from proposed operations, and show current
+overwrite and changed-source blocking behavior; no diagram edit or new media is
+part of Phase 3C. Potential demand, duration, recorded-charge and quality uses
+are not measured organizational outcomes. `total_amount` is reported passenger
+charges, not operator net revenue/profit.
+
+Phase 3C updates the detail summary and case-study data only within this project
+record. The existing `cardSummary`, status, stack and card fields remain intact;
+homepage presentation is unchanged. Scope & Validation consolidates execution
+limits. Renderer, routing, analytics, media and other projects are preserved.
+The final editorial pass leads the executive summary with Databricks/PySpark,
+the implemented prototype, Delta Lake and file-level controls; the repeated
+execution caveat was removed from the reconciliation section, with the material
+saved-output/run limitations retained in Scope & Validation.
 
 ### Finmate
 
 Reviewed revision: `88b211dd12b3ca28f20bed3e8f0baebc3065ff39`.
+
+Phase 3D review (November 29, 2026): the live `main` branch remains at this
+revision. Inspected the complete Git tree, the three contribution commit diffs,
+PRs #17/#20 and the teammate expense/authentication PRs #19/#18. Twenty-two
+selected current source files in the existing temporary snapshot matched the
+pinned tree's Git blob hashes. Source inspection covered the dashboard, expense
+page, investment form/table/summary and API client, Express routes, Mongoose
+models, authentication, Socket.IO server/listener and browser storage. The
+README still has unresolved conflict markers; code and commit/PR evidence take
+precedence. The Finmate repository was neither modified nor started.
+
+The refined page leads with the completed academic team application and places
+**My verified contributions** before the workflow figures. Commit `2120f72`
+adds the investment form, table and summary and updates the React page/API client;
+`c19f4e2` adds investment routes and updates the model/API mounting; `cb8e0a8`
+adds authenticated Socket.IO rooms, expense events and the expense-page reload
+listener. These claims are based on changed files and corresponding current
+code, not merge titles. The original investment-backend commit predates later
+user-scoping changes: do not attribute the entire current authentication or
+expense CRUD implementation to that contribution. PRs #19/#18 show other
+contributors' expense and authentication work. Broader design ownership and
+personal development stories still require owner confirmation.
+
+Features retained: categorized expense CRUD; saved-budget/spending calculations;
+investment CRUD and cost/value/profit-loss summaries from entered prices;
+React/Express/MongoDB/Mongoose architecture; JWT/bcrypt account functionality;
+expense-specific Socket.IO notifications and the already reviewed two-tab
+demonstration. Budget storage is browser localStorage, not MongoDB synchronization.
+The current summary calculation uses purchase price times shares for cost and
+entered current price times shares for value; a missing current price defaults
+to zero in source, not an external quote. No live prices, bank feeds, adoption,
+savings, returns, security certification or production outcome is claimed.
+
+All three approved WebP files were visually rechecked at their original
+dimensions: empty new-account dashboard and blank expense/investment forms,
+without account information, credentials, hashes or populated personal financial
+records. Their media objects, source links, captions, alt text and file bytes
+are preserved. The private walkthrough and review frames were not reopened,
+copied or published. Prior walkthrough findings below remain the demonstration
+evidence; this phase adds no new runtime verification or media. No metric cards
+are added. Four public resources cover the three contribution commits and the
+pinned Express/Socket.IO server; figure attributions retain the relevant UI paths.
+Material academic, ownership and deployment limits appear in Scope & Validation.
+The homepage/Additional Work card, status and all non-Finmate records are unchanged.
 
 Sources:
 

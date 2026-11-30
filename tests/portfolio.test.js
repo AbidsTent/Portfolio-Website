@@ -193,13 +193,73 @@ test('Finmate presents a completed academic team project in Additional Work with
   assert.match(html, /JWT authentication, bcrypt password hashing/);
   assert.match(html, /browser localStorage/);
   assert.match(html, /individual feature ownership still needs confirmation/);
-  assert.match(html, /Recorded contributions/);
+  assert.match(html, /My verified contributions/);
   assert.match(html, /Repository commits under my account/);
   assert.doesNotMatch(html, /Status unconfirmed|<video|review-assets\/|\.mp4/);
   renderedLink(html, 'https://github.com/AbidsTent/finmate');
   const additional = home.slice(home.indexOf('>Additional work</h2>'), home.indexOf('<section id="about"'));
   assert.match(additional, />Finmate<\/a>/);
   assert.match(additional, />Completed<\/span>/);
+});
+
+test('Finmate foregrounds scoped contributions and keeps a concise, complete academic case study', () => {
+  const { project, content } = resolvePage('#/projects/finmate');
+  const { caseStudy } = project;
+  const html = renderToStaticMarkup(content);
+  assert.match(caseStudy.executiveSummary, /completed academic team application/);
+  assert.match(caseStudy.executiveSummary, /Express REST API and MongoDB persistence/);
+  assert.match(caseStudy.executiveSummary, /per-user Socket.IO notifications for expense changes/);
+  assert.ok(!home.includes(caseStudy.executiveSummary), 'Detail refinements must not replace Additional Work card copy');
+  const headings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]);
+  assert.deepEqual(headings, [
+    'Executive summary', 'Technology', 'My verified contributions', 'Dashboard and budget',
+    'Expense management', 'Investment records', 'Technical architecture',
+    'Expense notifications and demonstration', 'Scope &amp; Validation', 'Resources',
+  ]);
+  assert.equal(new Set(headings).size, headings.length);
+  assert.equal(new Set(caseStudy.sections.map(section => section.id)).size, caseStudy.sections.length);
+  assert.ok(caseStudy.sections.every(section => section.title.trim() && section.body.trim()));
+  assert.ok(!caseStudy.metrics?.length);
+  assert.doesNotMatch(html, /Project metrics/);
+  const notifications = caseStudy.sections.find(section => section.id === 'expense-notifications');
+  assert.match(notifications.body, /expense:changed.*user-specific Socket.IO rooms/);
+  assert.match(notifications.body, /expense-page listener reloads records/);
+  assert.match(notifications.body, /previously reviewed local walkthrough.*two open tabs/);
+  const scope = caseStudy.sections.find(section => section.id === 'scope-and-validation');
+  assert.match(scope.body, /do not establish ownership of account authentication or original expense CRUD/);
+  assert.match(scope.body, /Public deployment and production security hardening require separate validation/);
+  assert.match(scope.body, /empty dashboard and blank forms, not financial outcomes/);
+});
+
+test('Finmate contribution citations resolve to the three verified commits and a pinned architecture source', () => {
+  const { project, content } = resolvePage('#/projects/finmate');
+  const { sections, resources } = project.caseStudy;
+  const html = renderToStaticMarkup(content);
+  const contributions = sections.find(section => section.id === 'verified-contributions');
+  assert.equal(contributions.evidenceStatus, 'VERIFIED');
+  assert.equal(contributions.bullets.length, 3);
+  assert.match(contributions.bullets[0], /2120f72.*React investment forms, table and summary components/);
+  assert.match(contributions.bullets[1], /c19f4e2.*investment API routes.*Mongoose investment model/);
+  assert.match(contributions.bullets[2], /cb8e0a8.*authenticated Socket.IO user rooms.*expense-page listener/);
+  const expected = [
+    'commit/2120f72a7f4526da9b6a05b660f2ac01547bf5ad',
+    'commit/c19f4e2aa004ccde2d0c67a70c0a251f3b339afd',
+    'commit/cb8e0a8ea9a82af503548634767901d45a607713',
+    'blob/88b211dd12b3ca28f20bed3e8f0baebc3065ff39/backend/server.js',
+  ];
+  assert.deepEqual(resources.map(resource => resource.url), expected.map(path => `https://github.com/AbidsTent/finmate/${path}`));
+  const ids = resources.map(resource => resource.id);
+  assert.equal(new Set(ids).size, resources.length);
+  for (const section of sections) {
+    for (const id of section.evidenceIds ?? []) assert.ok(ids.includes(id), `Unresolved Finmate citation: ${id}`);
+  }
+  assert.deepEqual(contributions.evidenceIds, ids.slice(0, 3));
+  for (const resource of resources) {
+    const link = renderedLink(html, resource.url);
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener noreferrer"/);
+  }
+  renderedLink(html, 'https://github.com/AbidsTent/finmate');
 });
 
 test('warehouse case study exposes only qualified structural metrics and a complete technical narrative', () => {
@@ -294,6 +354,182 @@ test('warehouse attribution and validation scope stay accurate with detailed rep
   assert.match(verification, /`cst_id` from that table/);
   assert.equal(sections.get('potential-applications').evidenceStatus, 'PROPOSED');
   assert.match(sections.get('potential-applications').body, /could support/);
+});
+
+test('Olist case study distinguishes saved pages from KPI cards and preserves its actual report figure', () => {
+  const { project, content } = resolvePage('#/projects/ecommerce-power-bi-analytics');
+  const { caseStudy } = project;
+  const html = renderToStaticMarkup(content);
+  assert.equal(project.id, 7);
+  assert.equal(project.status, 'Completed');
+  assert.equal(project.featured, true);
+  assert.deepEqual(caseStudy.metrics.map(({ value, label }) => [value, label]), [
+    ['2', 'Saved report pages'], ['4', 'Executive Overview KPI cards'],
+  ]);
+  assert.match(caseStudy.metrics[0].qualifier, /Executive Overview and Page 1/);
+  for (const metric of caseStudy.metrics) assert.ok(metric.qualifier.trim());
+  const headings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]);
+  assert.deepEqual(headings, [
+    'Executive summary', 'Project metrics', 'Technology', 'Business questions',
+    'Data preparation and model', 'KPI definitions and grain', 'Executive Overview',
+    'Historical findings', 'Potential reporting uses', 'Scope &amp; Validation', 'Resources',
+  ]);
+  assert.equal(new Set(headings).size, headings.length);
+  assert.ok(!home.includes(caseStudy.executiveSummary), 'Extended detail copy must not change homepage cards');
+  const media = caseStudy.sections.flatMap(section => section.media ? [section.media] : []);
+  assert.equal(media.length, 1);
+  assert.deepEqual(media[0], project.cover);
+  assert.deepEqual([media[0].width, media[0].height], [1828, 1026]);
+  assert.match(media[0].caption, /historical Olist.*Year and Category both set to All/);
+  assert.equal((html.match(/<figure\b/g) ?? []).length, 1);
+  const image = html.match(/<img\b[^>]*>/g).find(tag => tag.includes('olist-executive-overview.png'));
+  assert.ok(image.includes('loading="lazy"') && image.includes('decoding="async"'));
+  assert.ok(image.includes(`alt="${media[0].alt}"`));
+  renderedLink(html, media[0].src);
+  assert.match(html, /Open full-size screenshot/);
+});
+
+test('Olist citations resolve to unique pinned sources with safe external links', () => {
+  const { project, content } = resolvePage('#/projects/ecommerce-power-bi-analytics');
+  const { resources, sections, metrics } = project.caseStudy;
+  const html = renderToStaticMarkup(content);
+  const ids = resources.map(resource => resource.id);
+  assert.equal(new Set(ids).size, resources.length);
+  assert.equal(new Set(resources.map(resource => resource.url)).size, resources.length);
+  assert.equal(new Set(sections.map(section => section.id)).size, sections.length);
+  assert.equal(new Set(metrics.map(metric => metric.id)).size, metrics.length);
+  for (const record of [...sections, ...metrics]) {
+    assert.ok(record.evidenceIds.length > 0);
+    for (const id of record.evidenceIds) assert.ok(ids.includes(id), `Unresolved Olist citation: ${id}`);
+  }
+  const figure = sections.find(section => section.media).media;
+  for (const url of [...resources.map(resource => resource.url), figure.sourceUrl]) {
+    assert.match(url, /^https:\/\/github\.com\/AbidsTent\/ecommerce-powerbi-analytics\/blob\/cb0bbf1e114faed20269d029df4c223fa6202c76\//);
+    const link = renderedLink(html, url);
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener noreferrer"/);
+  }
+  for (const path of ['docs/data_model.md', 'docs/metrics_and_dax.md', 'docs/data_quality.md', 'docs/insights.md', 'Olist_Ecommerce_Analytics.pbix']) {
+    assert.ok(resources.some(resource => resource.url.endsWith('/' + path)), `Missing Olist source: ${path}`);
+  }
+  renderedLink(html, 'https://github.com/AbidsTent/ecommerce-powerbi-analytics');
+});
+
+test('Olist explains metric grain, historical findings and material validation limits without claiming measured impact', () => {
+  const { project } = resolvePage('#/projects/ecommerce-power-bi-analytics');
+  const sections = new Map(project.caseStudy.sections.map(section => [section.id, section]));
+  const copy = id => [sections.get(id).body, ...(sections.get(id).bullets ?? [])].join(' ');
+  assert.match(copy('preparation-and-model'), /order_id and order_item_id/);
+  assert.match(copy('preparation-and-model'), /Count distinct order IDs/);
+  assert.match(copy('preparation-and-model'), /left outer category merge/);
+  assert.match(copy('kpi-definitions'), /excluding freight/);
+  assert.match(copy('kpi-definitions'), /not recognized accounting revenue/);
+  assert.match(copy('kpi-definitions'), /across statuses/);
+  assert.match(copy('kpi-definitions'), /delivered item revenue divided by delivered orders/);
+  const findings = copy('historical-findings');
+  assert.match(findings, /full historical dataset, with Year and Category set to All/);
+  assert.equal(sections.get('historical-findings').bullets.length, 3);
+  for (const observation of ['São Paulo (SP)', 'Rio de Janeiro (RJ)', 'Health Beauty', 'R$1.23M', 'November 2017', 'R$987.8K', 'partial months']) {
+    assert.ok(findings.includes(observation), `Missing scoped historical observation: ${observation}`);
+  }
+  const limits = copy('scope-and-validation');
+  assert.match(limits, /insight panel stays fixed/);
+  assert.match(limits, /not evaluated DAX/);
+  assert.match(limits, /relationship settings, slicer propagation, category-contribution denominators and refresh/);
+  assert.match(limits, /CSV reconciliations were not rerun/);
+  assert.equal(sections.get('reporting-uses').evidenceStatus, 'PROPOSED');
+  assert.match(copy('reporting-uses'), /could support/);
+  assert.match(copy('reporting-uses'), /not measured improvements/);
+});
+
+test('Urban case study presents implemented notebook components without changing its card or progress status', () => {
+  const { project, content } = resolvePage('#/projects/urban-mobility-data-platform');
+  const html = renderToStaticMarkup(content);
+  assert.equal(project.id, 8);
+  assert.equal(project.featured, true);
+  assert.equal(project.status, 'In Progress');
+  assert.equal(project.demoUrl, null);
+  assert.match(project.summary, /lakehouse pipeline prototype/);
+  assert.match(project.caseStudy.executiveSummary, /Databricks and PySpark lakehouse pipeline prototype/);
+  assert.match(project.caseStudy.executiveSummary, /Bronze\/Silver\/Gold Delta Lake processing/);
+  assert.match(project.caseStudy.executiveSummary, /Spark SQL/);
+  assert.ok(home.includes(project.cardSummary));
+  assert.ok(!home.includes(project.summary), 'Detail summary must not replace the existing homepage card');
+  assert.ok(!home.includes(project.caseStudy.executiveSummary));
+  const headings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]);
+  assert.deepEqual(headings, [
+    'Executive summary', 'Technology', 'Engineering problem and scope', 'Data source and profiling',
+    'Bronze and Silver processing', 'Gold analytical modeling', 'Manifest and ingestion control',
+    'Pipeline validation and reconciliation', 'Proposed architecture',
+    'Deliverables and potential applications', 'Scope &amp; Validation', 'Resources',
+  ]);
+  assert.equal(new Set(headings).size, headings.length);
+  assert.ok(!project.caseStudy.metrics?.length);
+  assert.doesNotMatch(html, /Project metrics|3[,.]47|3,475|540,149|15\.54%|89,001,305|59,362,208/);
+});
+
+test('Urban quality, source control and reconciliation descriptions preserve implemented boundaries', () => {
+  const { project } = resolvePage('#/projects/urban-mobility-data-platform');
+  const sections = new Map(project.caseStudy.sections.map(section => [section.id, section]));
+  const copy = id => [sections.get(id).body, ...(sections.get(id).bullets ?? [])].join(' ');
+  assert.match(copy('source-profiling'), /Vendor-level missingness.*payment code/);
+  assert.match(copy('bronze-and-silver'), /Missing pickup or dropoff timestamps and negative durations trigger quarantine/);
+  assert.match(copy('bronze-and-silver'), /Zero-distance trips and negative fares are flagged and retained/);
+  for (const target of ['dim_date', 'dim_zone', 'fact_yellow_trip', 'agg_monthly_kpi', 'agg_daily_pickup_zone']) {
+    assert.ok(copy('gold-model').includes(target), `Missing implemented Gold target: ${target}`);
+  }
+  assert.match(copy('gold-model'), /Out-of-month records are preserved separately/);
+  assert.match(copy('gold-model'), /not operator net revenue or profit/);
+  const controls = copy('manifest-control');
+  assert.match(controls, /SHA-256.*Delta MERGE/);
+  assert.match(controls, /should_process=false/);
+  assert.match(controls, /changed file for a published month is blocked/);
+  assert.match(controls, /does not itself orchestrate/);
+  assert.match(copy('reconciliation'), /Bronze as Silver plus quarantine, and Silver as Gold fact plus out-of-month/);
+  assert.match(copy('reconciliation'), /decimal-cast/);
+  const limits = copy('scope-and-validation');
+  assert.match(limits, /full-table overwrites, not row-level CDC or multi-month/);
+  assert.match(limits, /All nine notebooks lack saved code-cell outputs/);
+  assert.match(limits, /Jobs task configuration/);
+  assert.match(limits, /Multi-month processing, failure recovery, CI and downstream Power BI reporting remain future scope/);
+  assert.equal(sections.get('proposed-architecture').evidenceStatus, 'PROPOSED');
+  assert.match(copy('deliverables-and-uses'), /aggregates in Spark before collecting/);
+  assert.match(copy('deliverables-and-uses'), /could support/);
+  assert.match(copy('deliverables-and-uses'), /no particular demand pattern or operational improvement is claimed/);
+});
+
+test('Urban evidence resolves to pinned sources and preserves the original proposed diagram', () => {
+  const { project, content } = resolvePage('#/projects/urban-mobility-data-platform');
+  const { sections, resources } = project.caseStudy;
+  const html = renderToStaticMarkup(content);
+  const ids = resources.map(resource => resource.id);
+  assert.equal(new Set(ids).size, resources.length);
+  assert.equal(new Set(resources.map(resource => resource.url)).size, resources.length);
+  assert.equal(new Set(sections.map(section => section.id)).size, sections.length);
+  for (const section of sections) {
+    assert.ok(section.title.trim() && section.body.trim() && section.evidenceIds.length);
+    for (const id of section.evidenceIds) assert.ok(ids.includes(id), `Unresolved Urban citation: ${id}`);
+  }
+  for (const resource of resources) {
+    const url = new URL(resource.url);
+    assert.equal(url.origin, 'https://github.com');
+    assert.equal(url.username, '');
+    assert.equal(url.password, '');
+    assert.match(url.pathname, /^\/AbidsTent\/urban-mobility-data-platform\/(?:blob\/861ec6750edff728994c5d437370840a96fa34f4\/(?:notebooks|docs)\/|commit\/e62e24a8d1af31e367499050bdf2bb23845a87a0$)/);
+    const link = renderedLink(html, resource.url);
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener noreferrer"/);
+  }
+  assert.ok(resources.some(resource => resource.url.endsWith('/commit/e62e24a8d1af31e367499050bdf2bb23845a87a0')));
+  const figures = sections.flatMap(section => section.media ? [section.media] : []);
+  assert.equal(figures.length, 1);
+  assert.deepEqual([figures[0].width, figures[0].height, figures[0].diagram], [2107, 369, true]);
+  assert.match(figures[0].caption, /Proposed architecture.*planned system/);
+  assert.ok(figures[0].sourceUrl.endsWith('/811af309b917548f25b5b6a59c2bc812beec2327/docs/architecture.md'));
+  renderedLink(html, figures[0].sourceUrl);
+  renderedLink(html, 'https://github.com/AbidsTent/urban-mobility-data-platform');
+  assert.equal((html.match(/<figure\b/g) ?? []).length, 1);
+  assert.match(html, /View diagram at full size/);
 });
 
 test('Finmate uses the three reviewed local screenshots with captions, alt text and implementation sources', async () => {

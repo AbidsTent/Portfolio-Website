@@ -6,6 +6,7 @@ import ProjectLinks from '../components/projects/ProjectLinks.jsx';
 import ProjectStatus from '../components/projects/ProjectStatus.jsx';
 import ExternalLink from '../components/ui/ExternalLink.jsx';
 import { projects } from '../content/projects.js';
+import { resumeUrl } from '../content/profile.js';
 import { contentText, isCaseStudyId, resolveEvidence, uniqueItems } from '../utils/caseStudy.js';
 import { isWebUrl } from '../utils/links.js';
 import { projectHref } from '../utils/routes.js';
@@ -26,6 +27,9 @@ export default function ProjectPage({ project }) {
   const relatedProjects = projects.filter(candidate => relatedSlugs.has(candidate.slug)
     && candidate.slug !== project.slug && candidate.listed !== false
     && candidate.category !== 'Archive' && candidate.status !== 'Status unconfirmed');
+  const hasNextSteps = projects.some(candidate => candidate.slug === project.slug
+    && candidate.listed !== false && candidate.category !== 'Archive'
+    && candidate.status !== 'Status unconfirmed');
 
   return (
     <article className="site-section detail-page">
@@ -82,6 +86,19 @@ export default function ProjectPage({ project }) {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+        {hasNextSteps && (
+          <section className="detail-section case-study-next">
+            <h2>Next steps</h2>
+            <div className="case-study-actions">
+              <a href="#contact" className="btn-primary" onClick={() => analytics.track('navigation_click', {
+                destination: 'contact', link_location: 'project_detail',
+              })}>Get in touch</a>
+              <ExternalLink href={resumeUrl} className="btn-secondary" onClick={() => analytics.track('resume_view', {
+                resume_type: 'pdf', link_location: 'project_detail',
+              })}>View Résumé (PDF)</ExternalLink>
+            </div>
           </section>
         )}
       </Container>

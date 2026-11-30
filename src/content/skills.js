@@ -21,3 +21,20 @@ export const skillQualifications = {
   'Azure Data Factory': 'Coursework',
   'Microsoft Fabric': 'Coursework',
 };
+
+// Links identify inspected implementations, not proficiency levels or run results.
+// Keep coursework/foundations qualifications and the original skill groups intact.
+export const skillEvidence = {
+  SQL: 'sql-server-data-warehouse',
+  Python: 'urban-mobility-data-platform',
+  JavaScript: 'finmate',
+  'SQL Server': 'sql-server-data-warehouse',
+  MongoDB: 'finmate',
+  'Power BI': 'ecommerce-power-bi-analytics',
+  'Data Warehousing': 'sql-server-data-warehouse',
+  'Dimensional Modeling': 'sql-server-data-warehouse',
+  PySpark: 'urban-mobility-data-platform',
+  Databricks: 'urban-mobility-data-platform',
+  React: 'finmate',
+  'Node.js': 'finmate',
+};

@@ -194,6 +194,7 @@ main [id],
 .contact-actions,
 .social-links,
 .detail-actions,
+.case-study-actions,
 .project-links {
   display: flex;
   flex-wrap: wrap;
@@ -629,6 +630,15 @@ main [id],
   max-width: 100%;
 }
 
+.skill-evidence-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  color: theme('colors.accent');
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .course-note {
   margin-top: 0.75rem;
   color: theme('colors.text-secondary');
@@ -780,6 +790,15 @@ main [id],
   margin-top: 1rem;
 }
 
+.case-study-next {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.case-study-actions {
+  margin-top: 1rem;
+}
+
 .case-study-metric {
   min-width: 0;
   padding: 1.25rem;
@@ -844,6 +863,10 @@ main [id],
 .privacy-close { min-height: 2.75rem; font-size: 0.9rem; }
 
 @media (max-width: 639px) {
+  .case-study-actions > a {
+    width: 100%;
+  }
+
   .hero-identity-divider {
     display: none;
   }

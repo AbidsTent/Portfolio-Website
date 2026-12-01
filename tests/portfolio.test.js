@@ -6,6 +6,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { certifications } from '../src/content/certifications.js';
+import { skillGroups, skillQualifications, skillEvidence } from '../src/content/skills.js';
 
 const root = new URL('../', import.meta.url);
 const pagesBase = '/Portfolio-Website/';
@@ -42,6 +43,15 @@ function renderedLink(html, href) {
   const link = html.match(/<a\b[^>]*>/g)?.find(tag => tag.includes(`href="${href}"`));
   assert.ok(link, `Missing link to ${href}`);
   return link;
+}
+
+function elements(node, found = []) {
+  if (Array.isArray(node)) node.forEach(child => elements(child, found));
+  else if (node && typeof node === 'object' && node.props) {
+    found.push(node);
+    elements(node.props.children, found);
+  }
+  return found;
 }
 
 test('home exposes its sections, navigation targets, and keyboard entry points', () => {
@@ -84,7 +94,7 @@ test('skills render six categories and accessible qualifications without redunda
   const section = home.slice(home.indexOf('<section id="skills"'), home.indexOf('<section id="certifications"'));
   const headings = [...section.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]);
   assert.deepEqual(headings, ['Languages', 'Databases', 'Business Intelligence', 'Data Engineering', 'Cloud &amp; Analytics Tools', 'Development &amp; CI/CD']);
-  const skills = [...section.matchAll(/<li>([^<]+)/g)].map(match => match[1]);
+  const skills = [...section.matchAll(/<li>(?:<a\b[^>]*>)?([^<]+)/g)].map(match => match[1]);
   assert.equal(skills.length, 24);
   assert.equal(new Set(skills).size, skills.length);
   for (const skill of ['Apache Airflow', 'dbt', 'Azure Data Factory', 'Microsoft Fabric']) {
@@ -95,6 +105,34 @@ test('skills render six categories and accessible qualifications without redunda
   assert.ok(section.includes('<li>Spark SQL<span class="skill-qualification">Foundations</span></li>'));
   assert.doesNotMatch(section, /<sup|skills-note/);
   assert.doesNotMatch(section, /skills-learning|learning-groups|Learning &amp; familiarity|Completed courses|Additional familiarity|Project work/);
+});
+
+test('skill evidence maps existing unqualified skills to accessible public case-study links without click instrumentation', async () => {
+  const expected = {
+    SQL: 'sql-server-data-warehouse', Python: 'urban-mobility-data-platform', JavaScript: 'finmate',
+    'SQL Server': 'sql-server-data-warehouse', MongoDB: 'finmate', 'Power BI': 'ecommerce-power-bi-analytics',
+    'Data Warehousing': 'sql-server-data-warehouse', 'Dimensional Modeling': 'sql-server-data-warehouse',
+    PySpark: 'urban-mobility-data-platform', Databricks: 'urban-mobility-data-platform',
+    React: 'finmate', 'Node.js': 'finmate',
+  };
+  assert.deepEqual(skillEvidence, expected);
+  const { default: Skills } = await vite.ssrLoadModule('/src/components/Skills.jsx');
+  const links = elements(Skills()).filter(element => element.type === 'a');
+  assert.equal(links.length, Object.keys(expected).length);
+  assert.equal(new Set(links.map(link => link.props.children)).size, links.length);
+  const names = skillGroups.flatMap(group => group.skills);
+  for (const [skill, slug] of Object.entries(expected)) {
+    assert.ok(names.includes(skill));
+    assert.equal(skillQualifications[skill], undefined, 'Qualified learning topics must not gain proficiency implications');
+    const { project } = resolvePage(`#/projects/${slug}`);
+    assert.ok(project && project.listed !== false && project.category !== 'Archive');
+    const link = links.find(element => element.props.children === skill);
+    assert.equal(link.props.href, `#/projects/${slug}`);
+    assert.equal(link.props['aria-label'], `${skill}: project evidence in ${project.title}`);
+    assert.equal(link.props.onClick, undefined, 'Skill links rely on existing route-driven views');
+    assert.equal(link.props.target, undefined, 'Internal evidence stays in the same tab');
+  }
+  assert.match(home, /Underlined skills link to project evidence/);
 });
 
 test('privacy choices are equally styled, non-modal, and permanently available in the footer', () => {
@@ -159,6 +197,102 @@ test('the homepage features the approved three projects in order', () => {
   assert.doesNotMatch(home, /Sales &amp; Inventory Analysis/);
 });
 
+test('public cards use concise evidence-backed summaries and categories without changing status data', async () => {
+  const { projects } = await vite.ssrLoadModule('/src/content/projects.js');
+  const markup = home.slice(home.indexOf('<section id="projects"'), home.indexOf('<section id="about"'));
+  assert.equal((markup.match(/<article\b/g) ?? []).length, 4);
+  assert.doesNotMatch(markup, /project-status|>Completed<|>In Progress</);
+  const listed = projects.filter(project => project.listed !== false);
+  assert.deepEqual(listed.map(project => project.status), ['Completed', 'Completed', 'In Progress', 'Completed']);
+  for (const project of listed) {
+    assert.ok(project.cardSummary && project.cardSummary.split(/\s+/).length < 30);
+    assert.ok(markup.includes(project.cardSummary));
+    assert.ok(markup.includes(project.category));
+    renderedLink(markup, `#/projects/${project.slug}`);
+    renderedLink(markup, project.githubUrl);
+  }
+  assert.match(listed[0].cardSummary, /Guided.*dimensional views/);
+  assert.match(listed[1].cardSummary, /historical Olist.*delivered item value/);
+  assert.match(listed[2].cardSummary, /prototype.*Delta.*file-level/);
+  assert.match(listed[3].cardSummary, /investment workflows.*academic team/);
+});
+
+test('related projects form complementary public relationships and each case study offers current next actions', async () => {
+  const { projects } = await vite.ssrLoadModule('/src/content/projects.js');
+  const expected = {
+    'sql-server-data-warehouse': ['ecommerce-power-bi-analytics', 'urban-mobility-data-platform'],
+    'ecommerce-power-bi-analytics': ['sql-server-data-warehouse'],
+    'urban-mobility-data-platform': ['sql-server-data-warehouse'],
+    finmate: [],
+  };
+  for (const [slug, related] of Object.entries(expected)) {
+    const { project, content } = resolvePage(`#/projects/${slug}`);
+    assert.deepEqual(project.caseStudy.relatedProjects ?? [], related);
+    assert.equal(new Set(related).size, related.length);
+    assert.ok(!related.includes(slug));
+    const html = renderToStaticMarkup(content);
+    const start = html.indexOf('<h2>Related projects');
+    const end = html.indexOf('<section class="detail-section case-study-next"');
+    assert.ok(end >= 0);
+    if (related.length) assert.ok(start >= 0 && end > start);
+    else assert.equal(start, -1, 'Projects without a relevant relationship must not render an empty heading');
+    const section = html.slice(start, end);
+    assert.equal((section.match(/<a\b/g) ?? []).length, related.length);
+    for (const target of related) {
+      assert.ok(projects.some(candidate => candidate.slug === target && candidate.listed !== false
+        && candidate.category !== 'Archive' && candidate.status !== 'Status unconfirmed'));
+      renderedLink(section, `#/projects/${target}`);
+    }
+    const next = html.slice(end);
+    assert.match(next, /<h2>Next steps<\/h2>/);
+    assert.match(renderedLink(next, '#contact'), /class="btn-primary"/);
+    const resume = renderedLink(next, pagesBase + 'resume/Abid_Sharier.pdf');
+    assert.match(resume, /target="_blank"/);
+    assert.match(resume, /rel="noopener noreferrer"/);
+    assert.equal((next.match(/View Résumé \(PDF\)/g) ?? []).length, 1);
+  }
+  for (const slug of ['portfolio-website', 'sales-inventory-analysis']) {
+    assert.doesNotMatch(renderToStaticMarkup(resolvePage(`#/projects/${slug}`).content), /Next steps|case-study-actions/);
+  }
+});
+
+test('detail next actions and related links emit one approved event per activation without blocking navigation', async () => {
+  const { analytics } = await vite.ssrLoadModule('/src/analytics/index.js');
+  const { default: ProjectPage } = await vite.ssrLoadModule('/src/pages/ProjectPage.jsx');
+  const { projects } = await vite.ssrLoadModule('/src/content/projects.js');
+  const original = analytics.track;
+  const calls = [];
+  analytics.track = (event, parameters) => calls.push({ event, parameters });
+  try {
+    for (const project of projects.filter(project => project.listed !== false)) {
+      const beforeRender = calls.length;
+      const nodes = elements(ProjectPage({ project }));
+      assert.equal(calls.length, beforeRender, 'Rendering must not emit analytics');
+      const next = nodes.find(node => node.props.className === 'case-study-actions');
+      const actions = elements(next).filter(node => node.props.onClick);
+      assert.equal(actions.length, 2);
+      for (const link of nodes.filter(node => node.props.onClick)) {
+        const count = calls.length;
+        let prevented = false;
+        link.props.onClick({ preventDefault() { prevented = true; } });
+        assert.equal(calls.length, count + 1);
+        assert.equal(prevented, false);
+        assert.equal(calls.at(-1).parameters.link_location, 'project_detail');
+      }
+      const contact = actions.find(node => node.props.href === '#contact');
+      const resume = actions.find(node => node.props.href === pagesBase + 'resume/Abid_Sharier.pdf');
+      assert.ok(contact && resume);
+      contact.props.onClick();
+      resume.props.onClick();
+      assert.deepEqual(calls.slice(-2), [
+        { event: 'navigation_click', parameters: { destination: 'contact', link_location: 'project_detail' } },
+        { event: 'resume_view', parameters: { resume_type: 'pdf', link_location: 'project_detail' } },
+      ]);
+    }
+    assert.doesNotMatch(JSON.stringify(calls), /resume_download|mailto:|@|https?:|skills/);
+  } finally { analytics.track = original; }
+});
+
 test('the homepage links to the matching case studies and project repositories', () => {
   for (const [slug, title, repo] of featured) {
     const href = `#/projects/${slug}`;
@@ -199,7 +333,7 @@ test('Finmate presents a completed academic team project in Additional Work with
   renderedLink(html, 'https://github.com/AbidsTent/finmate');
   const additional = home.slice(home.indexOf('>Additional work</h2>'), home.indexOf('<section id="about"'));
   assert.match(additional, />Finmate<\/a>/);
-  assert.match(additional, />Completed<\/span>/);
+  assert.doesNotMatch(additional, /project-status|>Completed<\/span>/);
 });
 
 test('Finmate foregrounds scoped contributions and keeps a concise, complete academic case study', () => {
@@ -214,7 +348,7 @@ test('Finmate foregrounds scoped contributions and keeps a concise, complete aca
   assert.deepEqual(headings, [
     'Executive summary', 'Technology', 'My verified contributions', 'Dashboard and budget',
     'Expense management', 'Investment records', 'Technical architecture',
-    'Expense notifications and demonstration', 'Scope &amp; Validation', 'Resources',
+    'Expense notifications and demonstration', 'Scope &amp; Validation', 'Resources', 'Next steps',
   ]);
   assert.equal(new Set(headings).size, headings.length);
   assert.equal(new Set(caseStudy.sections.map(section => section.id)).size, caseStudy.sections.length);
@@ -289,7 +423,7 @@ test('warehouse case study exposes only qualified structural metrics and a compl
     'Problem and architecture', 'Bronze: full-refresh ingestion', 'Silver: cleaning and standardization',
     'Gold: analytical views and grain', 'Data-quality checks', 'Analytical outputs and deliverables',
     'Engineering considerations', 'Recorded contribution and guided context', 'Scope &amp; Validation',
-    'Potential applications', 'Resources',
+    'Potential applications', 'Resources', 'Related projects', 'Next steps',
   ]);
   assert.equal(new Set(headings).size, headings.length);
   const bodies = caseStudy.sections.map(section => section.body);
@@ -372,7 +506,7 @@ test('Olist case study distinguishes saved pages from KPI cards and preserves it
   assert.deepEqual(headings, [
     'Executive summary', 'Project metrics', 'Technology', 'Business questions',
     'Data preparation and model', 'KPI definitions and grain', 'Executive Overview',
-    'Historical findings', 'Potential reporting uses', 'Scope &amp; Validation', 'Resources',
+    'Historical findings', 'Potential reporting uses', 'Scope &amp; Validation', 'Resources', 'Related projects', 'Next steps',
   ]);
   assert.equal(new Set(headings).size, headings.length);
   assert.ok(!home.includes(caseStudy.executiveSummary), 'Extended detail copy must not change homepage cards');
@@ -461,7 +595,7 @@ test('Urban case study presents implemented notebook components without changing
     'Executive summary', 'Technology', 'Engineering problem and scope', 'Data source and profiling',
     'Bronze and Silver processing', 'Gold analytical modeling', 'Manifest and ingestion control',
     'Pipeline validation and reconciliation', 'Proposed architecture',
-    'Deliverables and potential applications', 'Scope &amp; Validation', 'Resources',
+    'Deliverables and potential applications', 'Scope &amp; Validation', 'Resources', 'Related projects', 'Next steps',
   ]);
   assert.equal(new Set(headings).size, headings.length);
   assert.ok(!project.caseStudy.metrics?.length);

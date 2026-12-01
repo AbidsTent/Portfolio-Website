@@ -94,12 +94,14 @@ const records = [
     title: 'SQL Server Data Warehouse',
     category: 'Data engineering',
     artwork: 'warehouse',
+    cardSummary: 'Guided SQL Server warehouse with CRM/ERP CSV loading, T-SQL transformations, dimensional views and sales analytics.',
     summary: 'A guided SQL Server warehouse project that loads CRM and ERP data, cleans it, and models it for analysis.',
     stack: ['SQL Server', 'T-SQL', 'ETL', 'Dimensional modeling'],
     status: 'Completed',
     githubUrl: 'https://github.com/AbidsTent/DWH-Project',
     featured: true,
     caseStudy: {
+      relatedProjects: ['ecommerce-power-bi-analytics', 'urban-mobility-data-platform'],
       executiveSummary: 'This SQL Server warehouse organizes six CRM/ERP CSV inputs into Bronze, Silver and Gold layers. T-SQL transformations standardize source data and build customer/product dimension views and a sales fact view for reporting. Deliverables include analytical SQL and a saved Power BI report. The implementation follows Data With Baraa’s guided project.',
       metrics: [
         {
@@ -260,12 +262,14 @@ const records = [
     category: 'Business intelligence',
     artwork: 'reporting',
     cover: olistOverview,
+    cardSummary: 'Power BI report of historical Olist orders and delivered item value, with defined KPIs and category, state and monthly comparisons.',
     summary: 'A Power BI report for exploring historical Olist marketplace orders, delivered item revenue, and product categories.',
     stack: ['Power BI', 'Power Query', 'Data modeling'],
     status: 'Completed',
     githubUrl: 'https://github.com/AbidsTent/ecommerce-powerbi-analytics',
     featured: true,
     caseStudy: {
+      relatedProjects: ['sql-server-data-warehouse'],
       executiveSummary: 'Developed a Power BI report for historical Brazilian Olist marketplace data, combining an Executive Overview with analysis and validation views. The documented model connects orders, item lines, customers, products, category translations and a date table. KPI cards, purchase-month trends and geographic/category comparisons address how delivered item value is distributed and how order counts should be interpreted.',
       metrics: [
         {
@@ -366,13 +370,14 @@ const records = [
     title: 'Urban Mobility Data Platform',
     category: 'Data engineering',
     artwork: 'mobility',
-    cardSummary: 'A Databricks and PySpark notebook for profiling NYC yellow taxi trip data.',
+    cardSummary: 'Databricks/PySpark lakehouse prototype with Bronze/Silver/Gold Delta processing, data-quality rules, reconciliation and file-level ingestion controls.',
     summary: 'A Databricks and PySpark lakehouse pipeline prototype for January 2025 NYC yellow-taxi data, with Bronze/Silver/Gold notebook implementations and file-level ingestion controls.',
     stack: ['Python', 'PySpark', 'Databricks', 'Parquet'],
     status: 'In Progress',
     githubUrl: 'https://github.com/AbidsTent/urban-mobility-data-platform',
     featured: true,
     caseStudy: {
+      relatedProjects: ['sql-server-data-warehouse'],
       executiveSummary: 'Developed a Databricks and PySpark lakehouse pipeline prototype for NYC yellow-taxi data, with implemented notebook components for Parquet profiling, Bronze/Silver/Gold Delta Lake processing, file-level ingestion controls and stage reconciliation. Transformations classify data quality, Spark SQL defines analytical marts, and manifest notebooks register source fingerprints and publication state.',
       sections: [
         {
@@ -476,6 +481,7 @@ const records = [
     slug: 'finmate',
     title: 'Finmate',
     category: 'Application development',
+    cardSummary: 'Developed investment workflows and real-time expense notifications within an academic team personal finance application.',
     summary: 'A completed academic team project for tracking expenses, budgets, and investment records with a React frontend and a Node.js/Express API.',
     stack: ['React', 'Node.js', 'Express', 'MongoDB', 'Mongoose', 'Chart.js', 'Socket.IO'],
     status: 'Completed',

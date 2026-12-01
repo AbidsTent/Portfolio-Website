@@ -1,9 +1,69 @@
+# Portfolio content verification
+
+## Current implemented portfolio state
+
+Documentation reconciled December 1, 2026 against `feature/portfolio-v3` at
+`2e3e2a8d514f54940cd54aecf6edea8a4cb96cc7`. This describes the committed V3
+implementation through Phase 4, not a new deployment or a fresh execution of
+the external projects. The configured public website address is
+<https://abidstent.github.io/Portfolio-Website/>; this record does not assert
+that the feature branch's Phase 4 changes have been deployed.
+
+The [current catalog](../src/content/projects.js) has these public case studies:
+
+| Placement and order | Project | Catalog status and scope |
+| --- | --- | --- |
+| Featured 1 | SQL Server Data Warehouse | Completed educational guided project; Data With Baraa attribution and execution/reproducibility limits remain explicit. |
+| Featured 2 | E-commerce Power BI Analytics | Completed historical Olist report; exact DAX, model behavior and refresh still require Desktop validation. |
+| Featured 3 | Urban Mobility Data Platform | In Progress notebook pipeline prototype; implemented code is distinguished from executed results and proposed architecture. |
+| Additional Work | Finmate | Completed academic team application; individual contributions are limited to the verified investment and expense-notification commits. |
+
+- Cards use concise `cardSummary` copy and category labels without public
+  completion badges. Detail pages retain status badges and Scope & Validation.
+- Four listed case studies have related navigation where relevant and existing
+  contact/résumé actions. Relationships are Warehouse ↔ Olist and Warehouse ↔
+  Urban Mobility; Finmate has no forced related link. Hidden legacy routes stay
+  available as described below, without appearing in the homepage lineup.
+- The skills grid retains 24 unique entries in six groups, existing learning
+  qualifications and 12 evidence links. Eight LinkedIn Learning course-completion
+  certificates remain separate from the skills grid.
+- Approved local assets are present: headshot, public résumé PDF, SVG/PNG
+  favicons, social-preview image, Olist screenshot, warehouse architecture,
+  Urban proposed architecture, and three privacy-reviewed Finmate screenshots.
+  Provenance remains in the project records and [asset guide](../src/assets/README.md).
+  The résumé's phone number and professional email were approved for public
+  release. The raw Finmate recording and unsafe review material remain excluded.
+- The November 30 Phase 5 audit found no release blockers and recommended
+  READY WITH WARNINGS. Clean install, 77 tests, production build and production
+  dependency audit passed. These are website checks, not evidence that the
+  external SQL, Power BI, Databricks or Finmate systems were newly executed.
+
+See [maintenance instructions](MAINTENANCE.md) for the implemented V3 fields and
+editing workflow. Remaining website-release checks are listed at the end of
+this document, separately from source-project limitations.
+
+## Historical publication note
+
+The following V2 recovery note is preserved as history. Its unpublished/local
+wording described that earlier checkout and is **not the current V3 state**.
+
+| Original placement | Project | Original status | Original publication note |
+| --- | --- | --- | --- |
 | Existing direct route only | [Portfolio Website](https://github.com/AbidsTent/Portfolio-Website) | In progress | Local V2 changes exist and remain unpublished; the remote repository is not claimed to contain this uncommitted implementation. |
 
 No verified hosted dashboard/demo URL was found for the selected projects. All
 `demoUrl` values stay null; repository and real case-study links are the available
 actions. No inferred GitHub Pages, Power BI Service, or hosted application URL is
 used.
+
+## Source-project verification records
+
+The dated reviews below retain their pinned sources, evidence tables,
+attribution and validation boundaries. References to a live/latest branch or
+unchanged homepage describe the particular review and phase, not a new check
+on December 1 or the final Phase 4 presentation. Earlier findings remain useful
+history; the current-state summary above and later explicitly dated findings
+take precedence where implementation or verification has advanced.
 
 ### SQL Server Data Warehouse
 
@@ -430,7 +490,10 @@ remain as clear verification notices, with no stack, demo, or source claims.
 Finmate and Portfolio Website retain their original IDs/slugs and routes. New
 project IDs start at 6. No router or hosting behavior was replaced.
 
-## Skill evidence and wording
+## Historical skill evidence and wording
+
+These earlier verification notes are retained for provenance. They are not a
+replacement for the current qualification labels or the Phase 3 source reviews.
 
 - SQL/T-SQL, SQL Server, ETL, warehousing, and dimensional modeling: DWH source.
 - Power BI, Power Query, data modeling, and DAX concepts: Power BI artifacts/docs;
@@ -445,13 +508,41 @@ project IDs start at 6. No router or hosting behavior was replaced.
   Git/GitHub: repository workflows and owner-supplied toolkit. No years of
   technical experience, expert labels, percentages, or paid-role claims are added.
 
-## Assets and remaining questions
+## Current skill evidence and qualifications
+
+[skills.js](../src/content/skills.js) is the current display source: Languages,
+Databases, Business Intelligence, Data Engineering, Cloud & Analytics Tools,
+and Development & CI/CD. Its `skillEvidence` maps exact skill names to one
+catalog slug each:
+
+| Destination | Current linked skills |
+| --- | --- |
+| SQL Server Data Warehouse | SQL, SQL Server, Data Warehousing, Dimensional Modeling |
+| E-commerce Power BI Analytics | Power BI |
+| Urban Mobility Data Platform | Python, PySpark, Databricks |
+| Finmate | JavaScript, MongoDB, React, Node.js |
+
+All 24 skill entries remain. PostgreSQL and Spark SQL retain **Foundations**;
+ETL/ELT retains **ELT foundations**; Apache Airflow, dbt, Azure Data Factory and
+Microsoft Fabric retain **Coursework**. Phase 3C established inspectable Spark
+SQL definitions, superseding the earlier review's lack of implementation
+evidence, but the approved Foundations label was deliberately preserved.
+Evidence links indicate inspected implementations, not proficiency levels or
+successful production execution. DAX and Excel have no project-evidence link;
+their existing skills remain. Data Governance remains a course topic.
+
+## Historical asset checklist and follow-up questions
+
+The V2 checklist below is retained as a record of what was outstanding at that
+stage. Items 1 and 2 have since been resolved by approved asset integration;
+they are not current missing-asset warnings. Questions about broader ownership,
+future projects and source-system hardening remain subject to the later reviews.
 
 Existing nullable slots and asset directories remain suitable for the resume,
 profile photo, screenshots, architecture diagrams, favicon, and social preview.
 No fake media, remote hotlinks, or broken download controls were introduced.
 
-Still needed:
+Originally recorded as "Still needed":
 
 1. Approved resume PDF and professional headshot; favicon/social preview assets.
 2. Selection/approval and local import of real project screenshots/diagrams.
@@ -465,7 +556,12 @@ Still needed:
    checks, and an approved redacted demo URL. Academic completion is now supported
    by the owner confirmation and recorded walkthrough described above.
 
-## Recommendations for stronger case studies
+## Historical recommendations for stronger case studies
+
+These recommendations predate the completed V3 narratives. In particular, the
+Finmate completion caveat below is historical: academic completion and the
+three scoped contribution references are now supported. Public deployment and
+broader ownership remain separate questions, not reasons to undo that finding.
 
 - DWH: document how to configure paths and run the SQL in order; capture actual
   quality-check results; distinguish tutorial baseline from personal extensions;
@@ -479,4 +575,44 @@ Still needed:
 - Finmate: resolve README conflicts, confirm individual contribution, and run the
   actual application before claiming working integrations or completion.
 
-Validation results and Phase 4 file scope are recorded in PORTFOLIO_V2_PLAN.md.
+The earlier statement "Validation results and Phase 4 file scope are recorded
+in PORTFOLIO_V2_PLAN.md" referred to V2 recovery. The V3 specification and
+original evidence matrices are in [PORTFOLIO_V3_PLAN.md](PORTFOLIO_V3_PLAN.md)
+and [PORTFOLIO_V3_EVIDENCE.md](PORTFOLIO_V3_EVIDENCE.md). Those Phase 1 planning
+records retain their historical baseline; this document's later reviews and
+current-state summary describe the implemented V3.
+
+## Remaining source-project validation and optional enhancements
+
+These limits remain accurate in the public case studies. They are not automatic
+portfolio-release blockers while the existing scope qualifications are retained.
+
+| Project or topic | Evidence still needed before stronger claims |
+| --- | --- |
+| SQL Warehouse | Reconcile the documented `cust_id`/`cst_id` mismatch, configure paths and capture SQL execution/quality results and Desktop refresh evidence before claiming a reproducible successful run. Preserve guided credit; distinguish any independently supported extensions. |
+| Olist | Export/evaluate exact DAX and model settings, verify slicer/denominator behavior and refresh, and reproduce source-data reconciliations before claiming independent runtime validation. Historical report observations remain separate from business impact. |
+| Urban Mobility | Obtain sanitized notebook/run outputs, dataset provenance and Jobs configuration to validate bootstrap, conditional skips, publication order, reconciliation and recovery. No unverified run counts, financial totals or production outcomes should be added. |
+| Finmate | Broader individual ownership needs confirmation beyond the three verified commits. Independent runtime and security hardening are required before production claims; academic completion is already supported. A future video needs separate redaction, privacy review and hosting approval; it is not required for the current screenshot-based case study. |
+| Optional profile/project expansion | Exact restaurant employers/titles/dates are needed only for a fuller employment history; the generic operations entry remains valid. Unverified additional project names stay excluded until actual repositories and scope are supplied. |
+
+## Outstanding portfolio release checks
+
+1. Review this documentation-only cleanup. The November 30 audit already
+   checked the four routes and responsive DOM at 375/768/1440px, but fresh
+   375px screenshot capture failed. Complete a human mobile visual pass, a
+   screen-reader pass and a system reduced-motion check. Do not describe the
+   existing DOM/keyboard checks as full WCAG certification.
+2. Reconfirm Git refs, PR scope and applicable checks before an authorized
+   release. The November 30 audit found that main incorporated V3 through
+   Phase 3D via earlier PR merges and the feature branch added Phase 4, with
+   no conflicting tree edits. That is a dated finding, not permission to merge
+   or a guarantee about future remote changes.
+3. After separately approved website release, verify the existing GitHub Pages
+   workflow result, live routes, navigation, assets and résumé under
+   `/Portfolio-Website/`, following the [README](../README.md).
+4. Follow [ANALYTICS.md](ANALYTICS.md) for actual production Tag Assistant/GA4
+   delivery, consent, cookie scopes and withdrawal checks. Local regression
+   tests do not establish live collection. V3 uses existing events and requires
+   no new GTM/GA4 configuration; settings changes or GTM publication require
+   explicit owner approval separate from website deployment. No such action
+   is authorized by this documentation update.

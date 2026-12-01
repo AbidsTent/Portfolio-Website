@@ -9,14 +9,14 @@ This is a React site built with Vite and hosted as static files on GitHub Pages.
 | Path | What it controls |
 | --- | --- |
 | [src/content/projects.js](../src/content/projects.js) | The project catalog, homepage placement, case-study text, and imported project media. |
-| [src/content/skills.js](../src/content/skills.js) | The ordered skill groups and the entries shown in each group. |
+| [src/content/skills.js](../src/content/skills.js) | Ordered skill groups, coursework/foundation qualifications, and skill-to-project evidence mappings. |
 | [src/content/profile.js](../src/content/profile.js) | Hero copy, About paragraphs, education and experience, social links, portrait metadata, and the résumé URL. |
 | [src/content/site.js](../src/content/site.js) | Site name, default title and description, and homepage section IDs and labels. |
 | [src/assets/projects/](../src/assets/projects/) | Local screenshots and diagrams grouped by project slug. Vite bundles these when imported. |
-| [src/pages/ProjectPage.jsx](../src/pages/ProjectPage.jsx) | The layout for all project detail pages. It renders the summary, status, links, full stack, and case-study sections from the selected record. |
-| [src/components/projects/](../src/components/projects/) | Shared project cards, figures, links, status, and artwork icons. |
+| [src/pages/ProjectPage.jsx](../src/pages/ProjectPage.jsx) | Shared detail renderer: summary, status, source links, technology, optional structured case study, related projects, and existing contact/résumé actions. |
+| [src/components/projects/](../src/components/projects/) | Shared cards, section/metric renderers, figures, links, detail-page status, and artwork icons. |
 | [src/utils/routes.js](../src/utils/routes.js) | Builds project links and interprets hash routes. [App.jsx](../src/App.jsx) looks up the slug in the catalog and renders the in-app 404 when needed. |
-| [tests/](../tests/) | Node regression tests for routing and URLs, plus Vite-rendered tests for the homepage, case studies, résumé, and branding. |
+| [tests/](../tests/) | Node regression tests for routes, catalogs, rendered pages, synthetic renderer fixtures, assets, and consent/analytics behavior. |
 | [public/resume/](../public/resume/) | The public résumé PDF. Vite copies it to the build under the same filename. |
 | [public/branding/](../public/branding/) | The favicon SVG, PNG fallback, and 1200 × 630 social preview referenced by [index.html](../index.html). |
 
@@ -25,13 +25,13 @@ Preserve [src/data/portfolioData.jsx](../src/data/portfolioData.jsx). The curren
 ## B. Add a project
 
 1. **Verify the source.** Open the actual project repository and confirm its owner, URL, and public visibility. Read the README and inspect the relevant code, outputs, and assets at a known commit. Record the revision, supported claims, and open questions in the [content verification notes](CONTENT_VERIFICATION.md). For private work, use evidence you are authorized to share and leave the public source link empty if needed. Check a demo link signed out before publishing it.
-2. **Add one record to `records` in [projects.js](../src/content/projects.js).** Choose an unused numeric `id` and a unique, lowercase, hyphenated `slug`. Set `title`, `category`, `summary`, `stack`, and `status`. The card shows the first three stack entries; the detail page shows the full list. Use `cardSummary` only if the card needs a shorter version of the summary. Use a verified full HTTP(S) URL for `githubUrl` or `demoUrl`, or omit either field. Both default to `null`.
+2. **Add one record to `records` in [projects.js](../src/content/projects.js).** Choose an unused numeric `id` and a unique, lowercase, hyphenated `slug`; preserve existing IDs and slugs. Set `title`, `category`, `summary`, `stack`, and `status`. The card shows the first three stack entries; the detail page shows the full list. Use `cardSummary` for concise card-specific copy; otherwise the card uses `summary`. Use a verified full HTTP(S) URL without embedded credentials for `githubUrl` or `demoUrl`, or omit either field. Both default to `null`.
 3. **Choose placement.** Set `featured: true` for **Featured projects** and the hero shortcuts. Omit `featured` or set it to `false` for **Additional work**. Order within each group follows the catalog order. Set `listed: false` to hide the card; anyone with its hash link can still open it. Keep unpublished material out of the catalog and assets.
-4. **Set status from evidence.** Use the established labels `Completed` when the stated scope is demonstrably complete, `In Progress` when verified work is still underway, or `Status unconfirmed` when the evidence is inconclusive. Verify deployment, performance, and individual contributions separately before claiming them.
-5. **Add the case study in the record.** Use `caseStudy: { sections: [...] }` with a unique `title` and plain-text `body` for each section. Explain what the project does, what was verified, and any limits or planned work. Attach optional media as described in section D. The existing page renders the record automatically at `#/projects/<slug>`. A record without sections still has an overview.
-6. **Check the regressions.** In [tests/portfolio.test.js](../tests/portfolio.test.js), update the expected featured order, repository links, and media assertions only if those expectations changed. The current media loop assumes a figure and caption for each current featured entry; keep those assertions for the media that should exist and cover a new media-free project separately if needed. For Additional Work, check the card and detail route and adjust existing expectations if the group changes. [tests/routes.test.js](../tests/routes.test.js) covers general hash parsing and URL validation, so ordinary project additions do not need changes there.
+4. **Set status from evidence.** Use the established labels `Completed` when the stated scope is demonstrably complete, `In Progress` when verified work is still underway, or `Status unconfirmed` when the evidence is inconclusive. Homepage cards show the category rather than a completion badge; detail pages retain the status. Verify deployment, performance, and individual contributions separately before claiming them. Finmate is Completed within its academic team scope; Urban Mobility remains In Progress.
+5. **Add the case study in the record.** Keep `caseStudy.sections` in reading order, using the optional V3 fields below where supported. Each displayed section needs a nonblank `title` and at least one of `body`, nonblank `bullets`, or `media`. Use plain text, not HTML or Markdown formatting. Explain implementation, attribution, evidence and material limitations. Attach media as described in section D. The page resolves automatically at `#/projects/<slug>`; a record without sections still has an overview.
+6. **Check the regressions.** In [tests/portfolio.test.js](../tests/portfolio.test.js), review the expected featured order, public-project counts/statuses, resource and metric evidence, related links, skill mappings, and media assertions. Update expectations only for approved content changes. The current featured-media loop assumes a figure and caption per featured entry; preserve existing coverage and cover a new media-free project separately if needed. [tests/case-study.test.js](../tests/case-study.test.js) tests optional renderer behavior with synthetic fixtures, which must stay out of the production catalog. [tests/routes.test.js](../tests/routes.test.js) covers general hash parsing, so ordinary catalog additions do not require a router change.
 
-This excerpt uses the existing Finmate record to show the fields. Give a new record its own ID, slug, and verified details.
+This abbreviated excerpt follows the current Finmate record. Its other sections, contribution sources, limitations and screenshots are omitted here; preserve the complete record in the catalog. Give a new project its own ID, slug and verified details.
 
 ```js
 {
@@ -39,26 +39,58 @@ This excerpt uses the existing Finmate record to show the fields. Give a new rec
   slug: 'finmate',
   title: 'Finmate',
   category: 'Application development',
-  summary: 'A personal finance application with expense and investment tracking, charts, and browser-stored budgets.',
-  stack: ['React', 'Node.js', 'Express', 'MongoDB', 'Chart.js'],
-  status: 'Status unconfirmed',
-  githubUrl: 'https://github.com/AbidsTent/finmate',
+  cardSummary: 'Developed investment workflows and real-time expense notifications within an academic team personal finance application.',
+  summary: 'A completed academic team project for tracking expenses, budgets, and investment records with a React frontend and a Node.js/Express API.',
+  stack: ['React', 'Node.js', 'Express', 'MongoDB', 'Mongoose', 'Chart.js', 'Socket.IO'],
+  status: 'Completed',
+  githubUrl: legacyProjects.find(({ id }) => id === 1).github,
   caseStudy: {
     sections: [
       {
-        title: 'Source overview',
-        body: 'The repository contains a React frontend and Express routes for user-scoped expense and investment records. Completion, deployment, and individual contribution remain unconfirmed.',
+        id: 'investment-records',
+        kind: 'technicalImplementation',
+        title: 'Investment records',
+        body: 'Users can add, edit and delete holdings with a ticker, shares, purchase price, and optional current price and purchase date. Summary/table components calculate cost basis, portfolio value and profit/loss. Portfolio value and profit/loss use the prices entered by the user.',
+        media: finmateInvestmentEntry,
       },
     ],
   },
 }
 ```
 
-The catalog currently resolves that GitHub URL through the legacy record. Omitting `featured` keeps Finmate in Additional Work.
+`legacyProjects` and `finmateInvestmentEntry` already exist in the catalog module. Omitting `featured` keeps Finmate in Additional Work; do not use this shortened example to replace its full case study.
+
+### Optional V3 case-study fields
+
+All these fields are optional. Existing paragraph/media sections remain supported. See the actual [renderer](../src/pages/ProjectPage.jsx) and [validation helpers](../src/utils/caseStudy.js) when changing their behavior.
+
+| Field | Current behavior and editing rule |
+| --- | --- |
+| `caseStudy.executiveSummary` | Renders an Executive summary section when nonblank and different from `summary` after whitespace normalization. Avoid repeating the same introduction. |
+| `caseStudy.scope` | Optional plain-text paragraph rendered under Scope. Existing projects can instead keep their detailed Scope & Validation section. |
+| `caseStudy.sections[]` | Ordered sections with `title`, optional `body`, `bullets` (plain-text strings), and one optional `media` object. Empty/title-only sections are omitted. |
+| `sections[].id` | Optional unique lowercase identifier such as `investment-records`. Valid IDs match `^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$` and become `case-study-<project-slug>-<id>` in the DOM. These are not independently supported hash routes; do not append a second fragment. |
+| `sections[].kind`, `sections[].evidenceStatus` | Editorial metadata used in current records. They do not determine section order or generate status badges. Preserve actual/proposed and attribution qualifications in visible text. |
+| `caseStudy.resources[]` | Source records with unique valid `id` (same identifier pattern above), nonblank `label`, and HTTP(S) `url` without credentials. Prefer pinned HTTPS sources. The renderer filters invalid records, keeps the first valid occurrence of each ID, and omits an empty Resources section. |
+| `sections[].evidenceIds` | Resource-ID array. Resolved sources appear below the section; repeated IDs do not create duplicate links, and unresolved IDs are omitted. Check that every intended citation resolves. |
+| `caseStudy.metrics[]` | Records with unique valid `id`, nonblank `label`, a nonblank string or finite numeric `value` (including zero), optional `qualifier`, and `evidenceIds`. A metric needs at least one resolved resource to render. Every metric must have evidence and an accurate scope; a renderer check does not verify the factual claim. |
+| `caseStudy.relatedProjects` | Array of existing project slug strings. The renderer excludes self, hidden (`listed: false`), Archive, and Status unconfirmed records and deduplicates links. Display order follows the project catalog. Omit this field if no relationship adds value. |
+
+The renderer supplies the existing contact and résumé actions for known listed, non-Archive projects whose status is not Status unconfirmed; there is no per-project CTA field. Current related relationships are Warehouse ↔ Olist and Warehouse ↔ Urban Mobility. Finmate has no forced related-project link.
+
+Catalog projects feed the existing analytics adapter automatically. Reuse existing interaction handlers and route-driven project views. Read [ANALYTICS.md](ANALYTICS.md) before changing interactions or tracking; do not add duplicate handlers, direct GA scripts, or publish GTM as part of a content update.
 
 ## C. Update skills
 
-Edit `skillGroups` in [skills.js](../src/content/skills.js). Each group has a `name` and a `skills` array of display strings. Groups and entries render in array order. Check the existing Languages, Databases, Business Intelligence, Data Engineering, and Development Tools groups before creating a category. Search the whole file for the skill and alternate spellings, then add it to the best fit once. Use consistent names such as `Power BI` or `PySpark` and list skills you can describe from experience.
+Edit [skills.js](../src/content/skills.js), which has three separate exports:
+
+- `skillGroups`: ordered `{ name, skills }` groups, with exact skill-name strings. The current 24 unique skills use six groups: Languages; Databases; Business Intelligence; Data Engineering; Cloud & Analytics Tools; Development & CI/CD. Search all groups before adding an entry so it appears once in the best fit.
+- `skillQualifications`: labels keyed by the exact skill name. Preserve existing Coursework, Foundations and ELT foundations wording. A course completion or a link to code does not automatically justify removing a qualification; Spark SQL remains Foundations despite the newer inspected SQL code.
+- `skillEvidence`: an exact skill name mapped to **one project slug string**, not an array or URL. For example, `SQL: 'sql-server-data-warehouse'`, `PySpark: 'urban-mobility-data-platform'`, and `React: 'finmate'` are existing associations. There are currently 12 verified mappings. Add or change one only after inspecting relevant implementation evidence and checking the destination's scope.
+
+[Skills.jsx](../src/components/Skills.jsx) resolves each mapping against the catalog, excluding hidden, Archive and Status unconfirmed records. Valid mappings become underlined same-tab hash links with accessible names identifying the skill and project; other skills remain plain text. Keep the skill name and any qualification readable. Do not link course-only tools to a proposed architecture or add a second learning list. Skill links rely on existing route-driven views and have no extra click handler or new analytics location.
+
+Review the skills assertions in [portfolio.test.js](../tests/portfolio.test.js) and [certifications.test.js](../tests/certifications.test.js) when making approved changes to counts, categories, qualifications or evidence associations. Course records remain separate in [certifications.js](../src/content/certifications.js); the eight current course cards must not be duplicated as skills lists.
 
 ## D. Add project artifacts
 

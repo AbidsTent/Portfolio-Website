@@ -13,7 +13,7 @@ export default function CaseStudyMetrics({ metrics, resources }) {
   if (!supported.length) return null;
 
   return (
-    <section className="detail-section">
+    <section className="detail-section case-study-metrics-section">
       <h2>Project metrics</h2>
       <dl className="case-study-metrics">
         {supported.map(metric => (

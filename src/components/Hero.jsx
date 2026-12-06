@@ -3,7 +3,6 @@ import { heroData, resumeUrl, socialLinks } from '../content/profile.js';
 import { featuredProjects } from '../content/projects.js';
 import { projectHref } from '../utils/routes.js';
 import Container from './layout/Container.jsx';
-import ProjectIcon from './projects/ProjectIcon.jsx';
 import ExternalLink from './ui/ExternalLink.jsx';
 import { analytics, trackSocial } from '../analytics/index.js';
 
@@ -13,11 +12,11 @@ export default function Hero() {
       <Container className="hero-inner">
         <div className="hero-copy">
           <p className="hero-name">{heroData.name}</p>
-          <h1>{heroData.headline[0]} <span>{heroData.headline[1]}</span></h1>
           <p className="hero-identity">
             {heroData.role}<span className="hero-identity-divider"> | </span>
             <span className="hero-focus">{heroData.focus}</span>
           </p>
+          <h1>{heroData.headline[0]} <span>{heroData.headline[1]}</span></h1>
           <p className="hero-intro">{heroData.intro}</p>
           <div className="hero-actions">
             <a href="#projects" className="btn-primary" onClick={() => analytics.track('navigation_click', { destination: 'projects', link_location: 'hero' })}>
@@ -39,10 +38,10 @@ export default function Hero() {
         <nav className="hero-projects" aria-label="Featured project shortcuts">
           <p className="hero-projects-label">Explore the work</p>
           <ul>
-            {featuredProjects.map(project => (
+            {featuredProjects.map((project, index) => (
               <li key={project.id}>
                 <a href={projectHref(project)} onClick={() => analytics.track('navigation_click', { destination: `projects/${project.slug}`, link_location: 'hero' })}>
-                  <span className="hero-project-icon"><ProjectIcon artwork={project.artwork} size={19} /></span>
+                  <span className="project-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                   <span>{project.title}</span>
                   <ArrowUpRight size={16} className="hero-project-arrow" aria-hidden="true" />
                 </a>

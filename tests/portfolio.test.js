@@ -187,7 +187,7 @@ test('existing interaction handlers emit one structured event per activation wit
 });
 
 test('the homepage features the approved three projects in order', () => {
-  const start = home.indexOf('>Featured projects</h2>');
+  const start = home.indexOf('>Selected work</h2>');
   const end = home.indexOf('>Additional work</h2>');
   assert.ok(start >= 0 && end > start);
   const featuredMarkup = home.slice(start, end);
@@ -195,6 +195,48 @@ test('the homepage features the approved three projects in order', () => {
   assert.deepEqual(headings, featured.map(([, title]) => title));
   assert.match(home.slice(end), /<h3><a\b[^>]*>Finmate<\/a><\/h3>/);
   assert.doesNotMatch(home, /Sales &amp; Inventory Analysis/);
+});
+
+test('selected work preserves approved evidence and labels diagram previews without implying thumbnail readability', async () => {
+  const { featuredProjects } = await vite.ssrLoadModule('/src/content/projects.js');
+  const { default: ProjectCard } = await vite.ssrLoadModule('/src/components/projects/ProjectCard.jsx');
+  for (const [index, project] of featuredProjects.entries()) {
+    const media = project.cover ?? project.caseStudy.sections.find(section => section.media).media;
+    const html = renderToStaticMarkup(createElement(ProjectCard, { project, index, prominent: true }));
+    assert.equal((html.match(/<figure\b/g) ?? []).length, 1);
+    const wideDiagram = media.diagram && media.width / media.height > 3;
+    if (wideDiagram) {
+      assert.doesNotMatch(html, /<img\b/);
+      assert.match(html, /Architecture reference/);
+    } else {
+      assert.equal((html.match(/<img\b/g) ?? []).length, 1);
+      const image = html.match(/<img\b[^>]*>/)[0];
+      for (const [attribute, value] of Object.entries({ src: media.src, alt: media.alt, width: media.width, height: media.height })) {
+        assert.ok(image.includes(`${attribute}="${value}"`));
+      }
+      assert.match(image, /loading="lazy"/);
+    }
+    if (media.diagram) assert.match(html, /Full diagram and readable labels in the case study/);
+    assert.ok(html.includes(`<figcaption>${media.caption}</figcaption>`));
+    assert.equal(html.includes('project-card--lead'), index === 0);
+    assert.doesNotMatch(html, /project-cover-icon|data-artwork/);
+    renderedLink(html, `#/projects/${project.slug}`);
+    renderedLink(html, project.githubUrl);
+  }
+  const section = home.slice(home.indexOf('<section id="projects"'), home.indexOf('<section id="about"'));
+  assert.match(section, /Data With Baraa guided warehouse project/);
+  assert.match(section, /Year and Category both set to All/);
+  assert.match(section, /Proposed architecture.*planned system/);
+});
+
+test('editorial project cards remain usable without optional visual evidence', async () => {
+  const { default: ProjectCard } = await vite.ssrLoadModule('/src/components/projects/ProjectCard.jsx');
+  const project = { id: 'fixture', slug: 'fixture', title: 'Text-only project', category: 'Engineering', summary: 'A synthetic rendering fixture.', stack: ['SQL'] };
+  const html = renderToStaticMarkup(createElement(ProjectCard, { project, prominent: true }));
+  assert.match(html, /Text-only project/);
+  assert.match(html, /A synthetic rendering fixture/);
+  assert.doesNotMatch(html, /<figure|<img/);
+  renderedLink(html, '#/projects/fixture');
 });
 
 test('public cards use concise evidence-backed summaries and categories without changing status data', async () => {
@@ -244,7 +286,7 @@ test('related projects form complementary public relationships and each case stu
       renderedLink(section, `#/projects/${target}`);
     }
     const next = html.slice(end);
-    assert.match(next, /<h2>Next steps<\/h2>/);
+    assert.match(next, /<h2>Let’s connect<\/h2>/);
     assert.match(renderedLink(next, '#contact'), /class="btn-primary"/);
     const resume = renderedLink(next, pagesBase + 'resume/Abid_Sharier.pdf');
     assert.match(resume, /target="_blank"/);
@@ -252,7 +294,7 @@ test('related projects form complementary public relationships and each case stu
     assert.equal((next.match(/View Résumé \(PDF\)/g) ?? []).length, 1);
   }
   for (const slug of ['portfolio-website', 'sales-inventory-analysis']) {
-    assert.doesNotMatch(renderToStaticMarkup(resolvePage(`#/projects/${slug}`).content), /Next steps|case-study-actions/);
+    assert.doesNotMatch(renderToStaticMarkup(resolvePage(`#/projects/${slug}`).content), /Let’s connect|case-study-actions/);
   }
 });
 
@@ -348,7 +390,7 @@ test('Finmate foregrounds scoped contributions and keeps a concise, complete aca
   assert.deepEqual(headings, [
     'Executive summary', 'Technology', 'My verified contributions', 'Dashboard and budget',
     'Expense management', 'Investment records', 'Technical architecture',
-    'Expense notifications and demonstration', 'Scope &amp; Validation', 'Resources', 'Next steps',
+    'Expense notifications and demonstration', 'Scope &amp; Validation', 'Resources', 'Let’s connect',
   ]);
   assert.equal(new Set(headings).size, headings.length);
   assert.equal(new Set(caseStudy.sections.map(section => section.id)).size, caseStudy.sections.length);
@@ -423,7 +465,7 @@ test('warehouse case study exposes only qualified structural metrics and a compl
     'Problem and architecture', 'Bronze: full-refresh ingestion', 'Silver: cleaning and standardization',
     'Gold: analytical views and grain', 'Data-quality checks', 'Analytical outputs and deliverables',
     'Engineering considerations', 'Recorded contribution and guided context', 'Scope &amp; Validation',
-    'Potential applications', 'Resources', 'Related projects', 'Next steps',
+    'Potential applications', 'Resources', 'Related projects', 'Let’s connect',
   ]);
   assert.equal(new Set(headings).size, headings.length);
   const bodies = caseStudy.sections.map(section => section.body);
@@ -506,7 +548,7 @@ test('Olist case study distinguishes saved pages from KPI cards and preserves it
   assert.deepEqual(headings, [
     'Executive summary', 'Project metrics', 'Technology', 'Business questions',
     'Data preparation and model', 'KPI definitions and grain', 'Executive Overview',
-    'Historical findings', 'Potential reporting uses', 'Scope &amp; Validation', 'Resources', 'Related projects', 'Next steps',
+    'Historical findings', 'Potential reporting uses', 'Scope &amp; Validation', 'Resources', 'Related projects', 'Let’s connect',
   ]);
   assert.equal(new Set(headings).size, headings.length);
   assert.ok(!home.includes(caseStudy.executiveSummary), 'Extended detail copy must not change homepage cards');
@@ -595,7 +637,7 @@ test('Urban case study presents implemented notebook components without changing
     'Executive summary', 'Technology', 'Engineering problem and scope', 'Data source and profiling',
     'Bronze and Silver processing', 'Gold analytical modeling', 'Manifest and ingestion control',
     'Pipeline validation and reconciliation', 'Proposed architecture',
-    'Deliverables and potential applications', 'Scope &amp; Validation', 'Resources', 'Related projects', 'Next steps',
+    'Deliverables and potential applications', 'Scope &amp; Validation', 'Resources', 'Related projects', 'Let’s connect',
   ]);
   assert.equal(new Set(headings).size, headings.length);
   assert.ok(!project.caseStudy.metrics?.length);

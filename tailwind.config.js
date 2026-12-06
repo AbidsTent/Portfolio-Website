@@ -7,16 +7,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#0B1020',
-        surface: '#17243A',
-        'surface-light': '#24334B',
-        primary: '#38BDF8',
-        'primary-light': '#7DD3FC',
-        'primary-dark': '#0284C7',
-        accent: '#38BDF8',
-        'text-primary': '#F8FAFC',
-        'text-secondary': '#CBD5E1',
-        'text-muted': '#94A3B8',
+        background: 'rgb(var(--color-background) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        'surface-light': 'rgb(var(--color-sage) / <alpha-value>)',
+        primary: 'rgb(var(--color-accent) / <alpha-value>)',
+        'primary-light': 'rgb(var(--color-sage) / <alpha-value>)',
+        'primary-dark': 'rgb(var(--color-accent-hover) / <alpha-value>)',
+        accent: 'rgb(var(--color-accent) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
+        focus: 'rgb(var(--color-focus) / <alpha-value>)',
+        'text-primary': 'rgb(var(--color-text) / <alpha-value>)',
+        'text-secondary': 'rgb(var(--color-muted) / <alpha-value>)',
+        'text-muted': 'rgb(var(--color-muted) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

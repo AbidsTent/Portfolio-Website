@@ -33,16 +33,18 @@ export default function ProjectPage({ project }) {
 
   return (
     <article className="site-section detail-page">
-      <Container width="narrow">
+      <Container width="content">
         <a href="#projects" className="back-link" onClick={() => analytics.track('navigation_click', { destination: 'projects', link_location: 'project_detail' })}>
           <ArrowLeft size={16} aria-hidden="true" /> Back to projects
         </a>
         <header className="detail-header">
-          <p className="project-category">{project.category}</p>
+          <div className="detail-meta">
+            <p className="project-category">{project.category}</p>
+            <ProjectStatus status={project.status} />
+          </div>
           <h1 tabIndex={-1}>{project.title}</h1>
           <p className="detail-summary">{project.summary}</p>
           <div className="detail-actions">
-            <ProjectStatus status={project.status} />
             <ProjectLinks project={project} />
           </div>
         </header>
@@ -90,7 +92,7 @@ export default function ProjectPage({ project }) {
         )}
         {hasNextSteps && (
           <section className="detail-section case-study-next">
-            <h2>Next steps</h2>
+            <h2>Let’s connect</h2>
             <div className="case-study-actions">
               <a href="#contact" className="btn-primary" onClick={() => analytics.track('navigation_click', {
                 destination: 'contact', link_location: 'project_detail',

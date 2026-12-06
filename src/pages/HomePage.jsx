@@ -15,7 +15,10 @@ export default function HomePage() {
       <Hero />
       <section id="projects" tabIndex={-1} className="site-section">
         <Container>
-          <h2 className="section-heading">Featured projects</h2>
+          <div className="work-heading">
+            <h2 className="section-heading">Selected work</h2>
+            <p className="section-intro">Selected projects, with implementation details and source evidence.</p>
+          </div>
           <div className="project-grid">
             {featuredProjects.map((project, index) => (
               <ProjectCard key={project.id} project={project} index={index} prominent />

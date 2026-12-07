@@ -2,6 +2,8 @@
 
 Open the local [Portfolio-Website repository](https://github.com/AbidsTent/Portfolio-Website) in Codex Desktop. Use a branch for each update and review the diff and the local preview before publishing. The [README](../README.md) covers initial setup, the [asset guide](../src/assets/README.md) records media sources, and the [content verification notes](CONTENT_VERIFICATION.md) explain what the project evidence supports.
 
+See the [V4 release verification record](PORTFOLIO_V4_RELEASE.md) for the accepted December 6, 2026 production release and its validation scope.
+
 ## A. Project architecture
 
 This is a React site built with Vite and hosted as static files on GitHub Pages. Start with the data files for routine content edits.

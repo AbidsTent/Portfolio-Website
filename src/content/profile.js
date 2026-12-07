@@ -41,8 +41,9 @@ export const background = [
   },
   {
     type: 'Experience',
-    title: 'Restaurant operations',
-    period: '4+ years',
-    description: 'Worked in day-to-day restaurant operations, including supervisory responsibilities. That experience informs how I frame business questions and communicate findings.',
+    title: 'Restaurant Supervisor',
+    context: 'Lebanese Garden · Toronto, Ontario',
+    period: '4+ years in restaurant operations',
+    description: 'Support daily restaurant operations at Lebanese Garden, including staff coordination, service workflows, POS and online ordering systems. This experience has strengthened my understanding of business processes, operational efficiency, and the practical challenges behind business reporting and analytics.',
   },
 ];

@@ -8,6 +8,24 @@ caption, and descriptive alt text with each figure.
 
 ## Project media
 
+- `projects/toronto-food-safety-inspection-analytics/` contains byte-for-byte
+  downloads of three genuine published Power BI screenshots at source commit
+  `18658331171dce10a3d58c02786584eee5cff1c4`:
+  [Inspection Activity Overview](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/images/inspection-activity-overview.png)
+  (2062 × 1154),
+  [Food Safety Findings](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/images/food-safety-findings.png)
+  (2059 × 1159), and
+  [Establishment Patterns & Data Quality](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/images/establishment-patterns-data-quality.png)
+  (2062 × 1110). No additional crop, resampling or generated replacement is used.
+  The overview is the card cover; each image also appears in its report-page
+  section with meaningful alt text, dimensions, caption and commit-pinned source.
+  All show the unfiltered historical default state. The PNG hashes are checked
+  in `tests/toronto-food-safety.test.js` against the published files.
+  Contains information licensed under the
+  [Open Government Licence – Toronto](https://open.toronto.ca/open-data-licence/).
+  These data-derived images retain their source attribution; the portfolio's
+  software licence does not relicense the third-party information. No City
+  endorsement, current safety assessment or complete historical coverage is implied.
 - `projects/finmate/` contains three lossless WebP crops from the private,
   owner-supplied Finmate recording. `new-account-dashboard.webp` is from
   02:43.500 (1010 × 598), and `expense-entry.webp` (500 × 372) and

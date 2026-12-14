@@ -5,6 +5,41 @@ import proposedMobilityArchitectureImage from '../assets/projects/urban-mobility
 import finmateDashboardImage from '../assets/projects/finmate/new-account-dashboard.webp';
 import finmateExpenseImage from '../assets/projects/finmate/expense-entry.webp';
 import finmateInvestmentImage from '../assets/projects/finmate/investment-entry.webp';
+import torontoOverviewImage from '../assets/projects/toronto-food-safety-inspection-analytics/inspection-activity-overview.png';
+import torontoFindingsImage from '../assets/projects/toronto-food-safety-inspection-analytics/food-safety-findings.png';
+import torontoQualityImage from '../assets/projects/toronto-food-safety-inspection-analytics/establishment-patterns-data-quality.png';
+
+const torontoSource = 'https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4';
+
+const torontoOverview = {
+  src: torontoOverviewImage,
+  width: 2062,
+  height: 1154,
+  alt: 'Toronto inspection activity overview with 258,371 recorded inspections, 18,401 source establishment IDs, annual activity lines and a category table.',
+  caption: 'Inspection Activity Overview of the 2001–2023 historical archive, with Year and Establishment category set to All.',
+  sourceUrl: `${torontoSource}/images/inspection-activity-overview.png`,
+  sourceLabel: 'Published Power BI screenshot',
+};
+
+const torontoFindings = {
+  src: torontoFindingsImage,
+  width: 2059,
+  height: 1159,
+  alt: 'Food Safety Findings page with 244,470 finding entries, severity bars, finding descriptions and 94.62% recognized-severity coverage.',
+  caption: 'Food Safety Findings with all slicers cleared. Severity changes finding counts without narrowing the inspection denominator.',
+  sourceUrl: `${torontoSource}/images/food-safety-findings.png`,
+  sourceLabel: 'Published Power BI screenshot',
+};
+
+const torontoQuality = {
+  src: torontoQualityImage,
+  width: 2062,
+  height: 1110,
+  alt: 'Establishment Patterns and Data Quality page with category comparisons, 9,192 ambiguous-date inspection IDs and historical interpretation notes.',
+  caption: 'Establishment Patterns & Data Quality in its unfiltered state, showing category activity and the limits of historical interpretation.',
+  sourceUrl: `${torontoSource}/images/establishment-patterns-data-quality.png`,
+  sourceLabel: 'Published Power BI screenshot',
+};
 
 const finmateDashboard = {
   src: finmateDashboardImage,
@@ -473,6 +508,132 @@ const records = [
           id: 'file-version-design', label: 'File-level ingestion design and trade-offs',
           url: 'https://github.com/AbidsTent/urban-mobility-data-platform/blob/861ec6750edff728994c5d437370840a96fa34f4/docs/adr/001-file-level-incremental.md',
         },
+      ],
+    },
+  },
+  {
+    id: 9,
+    slug: 'toronto-food-safety-inspection-analytics',
+    title: 'Toronto Food Safety Inspection Analytics',
+    category: 'Business intelligence',
+    artwork: 'reporting',
+    cardSummary: 'Historical Toronto inspection analytics with separate inspection and finding grains, reproducible preparation, and validated Power BI measures.',
+    summary: 'A completed Power BI project exploring recorded Toronto food premises inspections, reported findings and data quality across the historical DineSafe archive.',
+    stack: ['Power BI', 'Power Query', 'DAX', 'Python', 'Dimensional Modeling', 'Data Quality'],
+    status: 'Completed',
+    featured: true,
+    githubUrl: 'https://github.com/AbidsTent/toronto-food-safety-inspection-analytics',
+    cover: torontoOverview,
+    caseStudy: {
+      scope: 'Retrospective aggregate analysis of the City of Toronto / Toronto Public Health archive. Observed inspection dates span January 3, 2001 to December 29, 2023. This describes recorded activity and findings, not present-day food safety or verified regulatory compliance.',
+      metrics: [
+        { id: 'recorded-inspections', value: '258,371', label: 'Recorded inspection IDs', qualifier: 'Original source identities, including inspections without recorded findings.', evidenceIds: ['source-and-preparation'] },
+        { id: 'finding-entries', value: '244,470', label: 'Recorded finding entries', qualifier: 'Nonblank detail entries; multiple entries can belong to one inspection.', evidenceIds: ['source-and-preparation'] },
+        { id: 'source-establishments', value: '18,401', label: 'Source establishment IDs', qualifier: 'Distinct identifiers, not verified businesses or ownership histories.', evidenceIds: ['source-and-preparation'] },
+        { id: 'explicit-measures', value: '16', label: 'Explicit DAX measures', qualifier: 'Defined denominators, severity filters and zero/BLANK behavior.', evidenceIds: ['model-and-dax'] },
+      ],
+      sections: [
+        {
+          id: 'business-problem', kind: 'problem', evidenceStatus: 'DOCUMENTED',
+          title: 'Business problem and analytical scope',
+          body: 'Inspection activity and recorded finding detail answer different questions. The report separates how many inspections are recorded, which categories they represent, and which findings appear within them. Three pages let readers examine activity, severity and data-quality limitations without interpreting every source row as a separate inspection.',
+          evidenceIds: ['project-overview', 'report-behavior'],
+        },
+        {
+          id: 'source-selection', kind: 'challenges', evidenceStatus: 'VERIFIED',
+          title: 'Source selection and data quality',
+          body: 'The historical archive contains 23 annual CSV files and 395,626 source records. It was selected because it supplies original Inspection IDs; the rolling source did not provide a verified inspection identifier. Grouping only by establishment and date would merge some distinct inspections.',
+          bullets: [
+            'Separate same-day identities are preserved: 688 establishment/date groups contain 1,383 different inspection IDs.',
+            'The reader handles file-specific outer quote wrappers and encodings. The 2023 file uses a documented MDY interpretation; 9,192 inspection IDs retain ambiguous-date flags.',
+            'Changing establishment descriptors remain in inspection context. Not Applicable severity stays unclassified, and repeated finding entries are retained.',
+          ],
+          evidenceIds: ['source-and-preparation', 'strict-reader'],
+        },
+        {
+          id: 'python-preparation', kind: 'technicalImplementation', evidenceStatus: 'VERIFIED',
+          title: 'Why Python preprocessing was justified',
+          body: 'File-specific parsing, provenance checks and inspection/detail reconciliation benefit from one deterministic preparation step before Desktop refresh. The standard-library Python pipeline verifies archive and member hashes, parses each file under explicit rules, and produces six analytical CSVs plus a separate audit layer. Schema, key and reconciliation failures stop preparation rather than silently dropping rows.',
+          evidenceIds: ['strict-reader', 'preparation-code', 'reproduction'],
+        },
+        {
+          id: 'power-query', kind: 'technicalImplementation', evidenceStatus: 'VERIFIED',
+          title: 'Power Query integration',
+          body: 'A required pDataPath parameter connects Desktop to the externally prepared CSVs. A shared M reader checks headers, applies explicit types and rejects errors, unexpected nulls or row counts. Source identifiers remain text. The date dimension extends the observed date range to 8,400 dates covering full calendar years; added dates do not imply inspection activity.',
+          evidenceIds: ['power-query-reader', 'model-and-dax', 'reproduction'],
+        },
+        {
+          id: 'semantic-model', kind: 'architecture', evidenceStatus: 'VERIFIED',
+          title: 'Inspection header and finding detail',
+          body: 'The six Import tables connect FactInspection at one row per original Inspection ID to FactFinding at one row per recorded finding entry. Date, source establishment ID and recorded category dimensions filter inspections; severity filters finding detail. Five active, single-direction relationships preserve inspections without findings and avoid reverse-filtering the inspection population through severity.',
+          evidenceIds: ['model-and-dax'],
+        },
+        {
+          id: 'dax-context', kind: 'technicalImplementation', evidenceStatus: 'VERIFIED',
+          title: 'DAX and filter context',
+          body: 'Sixteen explicit measures distinguish all inspections from inspections represented in selected finding detail. Findings per inspection uses the full applicable inspection denominator, while recognized-severity coverage deliberately removes severity selection. Severity-specific counts intersect filters with KEEPFILTERS. Counts return zero; ratios with no denominator return BLANK. Establishment and selected-inspection distinct counts are non-additive across overlapping groups.',
+          evidenceIds: ['model-and-dax', 'validation-queries'],
+        },
+        {
+          id: 'activity-page', kind: 'results', evidenceStatus: 'VERIFIED',
+          title: 'Inspection Activity Overview',
+          body: 'The opening page combines inspection and establishment counts, recorded findings, annual activity lines and a category table. Year and category slicers apply to this page; the default view covers the full accepted archive.',
+          media: torontoOverview,
+          evidenceIds: ['report-behavior'],
+        },
+        {
+          id: 'findings-page', kind: 'results', evidenceStatus: 'VERIFIED',
+          title: 'Food Safety Findings',
+          body: 'The finding page adds a reported-severity slicer, severity bars and a scrollable table of original finding descriptions. Denominator notes explain why selecting severity changes finding counts without narrowing all recorded inspections. Tooltips and slicer clearing support exploration.',
+          media: torontoFindings,
+          evidenceIds: ['report-behavior', 'model-and-dax'],
+        },
+        {
+          id: 'quality-page', kind: 'results', evidenceStatus: 'VERIFIED',
+          title: 'Establishment Patterns & Data Quality',
+          body: 'Category comparisons sit alongside ambiguous-date, unclassified-severity and no-recorded-finding counts. Four interpretation notes keep historical coverage, date assumptions, severity and identity limitations visible. Native page tabs provide navigation; slicers remain page-local.',
+          media: torontoQuality,
+          evidenceIds: ['report-behavior', 'source-and-preparation'],
+        },
+        {
+          id: 'analytical-observations', kind: 'results', evidenceStatus: 'DOCUMENTED',
+          title: 'Verified archive observations',
+          body: 'Of 258,371 recorded inspection IDs, 107,215 have recorded findings: 41.50% of this archive population. The 244,470 finding entries have 94.62% recognized-severity coverage; Not Applicable entries remain unclassified. These describe recorded content, not a citywide compliance rate or comparable annual population coverage.',
+          evidenceIds: ['project-overview', 'validation-queries'],
+        },
+        {
+          id: 'validation', kind: 'scope', evidenceStatus: 'DOCUMENTED',
+          title: 'Validation and reproducibility',
+          body: 'Owner-executed Desktop results reconciled with independent references in 1,542 comparisons across 96 contexts, covering all 16 measures, six table counts and expected BLANK values. A separate clean copy passed independent data configuration, refresh, relationship checks, all three rendered pages and save/close/reopen; its six counts and 16 measures match the full-model references exactly.',
+          bullets: [
+            'Owner-executed Desktop checks and automated parsing/exported-result comparisons provide separate validation evidence in the published record.',
+            'Cached-source command-line reproduction produced byte-identical outputs, and 19 synthetic tests passed. This was not a fresh archive download.',
+            'Reproduction requires acquiring and preparing the official data outside Git, configuring pDataPath, refreshing Desktop and running the supplied DAX queries. Data and imported caches are not distributed.',
+          ],
+          evidenceIds: ['validation-record', 'reproduction', 'validation-queries'],
+        },
+        {
+          id: 'limitations', kind: 'scope', evidenceStatus: 'DOCUMENTED',
+          title: 'Known limitations and attribution',
+          body: 'Historical population completeness and year-to-year comparability are unverified. No recorded finding does not establish regulatory compliance. Source establishment IDs do not prove ownership continuity, and the 2023 MDY and encoding interpretations remain documented assumptions. Current safety, inspection-time pass/closure rates, financial outcomes and actual business improvements are outside scope.',
+          bullets: [
+            'Exact report/visual schema availability and missing individual historical query timestamps remain disclosed validation limits; static compatibility checks are not exact-schema or engine validation.',
+            'Contains information licensed under the Open Government Licence – Toronto. This is a portfolio project, not an official City service or endorsement. Dataset terms remain separate from software licensing.',
+          ],
+          evidenceIds: ['source-and-preparation', 'validation-record'],
+        },
+      ],
+      resources: [
+        { id: 'project-overview', label: 'Published project overview', url: `${torontoSource}/README.md` },
+        { id: 'source-and-preparation', label: 'Source, parsing rules and attribution', url: `${torontoSource}/docs/data.md` },
+        { id: 'strict-reader', label: 'File-specific historical CSV reader', url: `${torontoSource}/scripts/history_source.py` },
+        { id: 'preparation-code', label: 'Deterministic preparation and reconciliation', url: `${torontoSource}/scripts/prepare_data.py` },
+        { id: 'power-query-reader', label: 'Power Query parameter and strict CSV integration', url: `${torontoSource}/powerbi/FoodSafety.SemanticModel/definition/expressions.tmdl` },
+        { id: 'model-and-dax', label: 'Table grains, relationships and exact DAX', url: `${torontoSource}/docs/model.md` },
+        { id: 'report-behavior', label: 'Report pages and interaction behavior', url: `${torontoSource}/docs/report.md` },
+        { id: 'validation-record', label: 'Desktop validation record and evidence limits', url: `${torontoSource}/docs/validation.md` },
+        { id: 'reproduction', label: 'Acquisition, preparation and Desktop reproduction', url: `${torontoSource}/docs/reproduce.md` },
+        { id: 'validation-queries', label: 'Reusable DAX queries and full-model references', url: `${torontoSource}/queries/validation/README.md` },
       ],
     },
   },

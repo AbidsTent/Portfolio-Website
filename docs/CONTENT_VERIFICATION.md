@@ -1,5 +1,43 @@
 # Portfolio content verification
 
+## Toronto Food Safety addition — review candidate, December 13, 2026
+
+The feature branch adds one completed, featured Business intelligence project:
+Toronto Food Safety Inspection Analytics, ID 9,
+`#/projects/toronto-food-safety-inspection-analytics`. The candidate catalog has
+four featured entries, preserving the existing Warehouse → Olist → Urban order
+and adding Toronto fourth; Finmate remains Additional Work. Existing hidden
+routes and shared page/card design are unchanged. This addition is prepared for
+review, not deployed. The older V3 state summary below remains historical.
+
+The authoritative source is the public
+[project repository](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics)
+at commit `18658331171dce10a3d58c02786584eee5cff1c4`. All case-study resources
+and screenshot source links are pinned to that revision.
+
+| Evidence | Supported content and boundary |
+| --- | --- |
+| [Source and preparation](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/docs/data.md), [strict reader](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/scripts/history_source.py), [preparation](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/scripts/prepare_data.py) | 23 annual files, 395,626 source records, 258,371 original inspection IDs, 244,470 finding entries and 18,401 source establishment IDs. Same-day identities, file-specific quoting/encodings and 2023 MDY ambiguity are preserved explicitly. |
+| [M integration](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/powerbi/FoodSafety.SemanticModel/definition/expressions.tmdl), [model and exact DAX](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/docs/model.md) | Required local data parameter, strict typed reader, six Import tables, five active single-direction relationships, completed calendar and 16 explicit measures. Severity does not reverse-filter the inspection population; coverage removes severity selection. |
+| [Report behavior](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/docs/report.md), [published images](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/tree/18658331171dce10a3d58c02786584eee5cff1c4/images) | Three report pages with page-local slicers, native navigation, tooltips and scrollable tables. Genuine default screenshots are copied unchanged; provenance and dimensions are in the asset guide. |
+| [Overview](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/README.md), [full-model reference values](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/queries/validation/README.md) | 107,215 inspections with recorded findings (41.50%), recognized-severity coverage 94.62%, and 9,192 inspection IDs with ambiguous-date flags. These are archive observations, not a compliance or risk rating. |
+| [Validation record](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/docs/validation.md), [reproduction](https://github.com/AbidsTent/toronto-food-safety-inspection-analytics/blob/18658331171dce10a3d58c02786584eee5cff1c4/docs/reproduce.md) | Published record documents 1,542 successful comparisons across 96 Desktop contexts, all 16 measures, six table counts, expected BLANKs, 19 synthetic tests and byte-identical cached-source preparation. Owner-executed clean-copy Desktop refresh/configuration/render/save-reopen passed; its six counts and 16 measures reconciled exactly. |
+
+`VERIFIED` marks inspected implementation and genuine report outputs;
+`DOCUMENTED` marks source scope, reported observations, limitations and the
+published validation record. The visible case study distinguishes owner-executed
+Desktop checks from automated comparisons and static inspection. This portfolio
+integration does not rerun acquisition, preparation or the Power BI engine.
+
+Historical completeness, annual comparability, source-ID ownership continuity,
+current food safety and inspection-time outcomes are not established. No recorded
+finding does not establish compliance. Source date/encoding assumptions, exact PBIR
+schema availability and absent individual historical query timestamps remain
+disclosed. No individual-authorship narrative, business savings or City affiliation
+is asserted. Contains information licensed under the Open Government Licence –
+Toronto; source-data/image attribution remains separate from the portfolio's
+software licence. No hosted Power BI demo is inferred.
+
 ## Current implemented portfolio state
 
 Documentation reconciled December 1, 2026 against `feature/portfolio-v3` at

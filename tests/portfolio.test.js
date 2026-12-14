@@ -15,6 +15,7 @@ const featured = [
   ['sql-server-data-warehouse', 'SQL Server Data Warehouse', 'DWH-Project', 'warehouse-architecture.svg'],
   ['ecommerce-power-bi-analytics', 'E-commerce Power BI Analytics', 'ecommerce-powerbi-analytics', 'olist-executive-overview.png'],
   ['urban-mobility-data-platform', 'Urban Mobility Data Platform', 'urban-mobility-data-platform', 'proposed-architecture.svg'],
+  ['toronto-food-safety-inspection-analytics', 'Toronto Food Safety Inspection Analytics', 'toronto-food-safety-inspection-analytics', 'inspection-activity-overview.png'],
 ];
 
 let vite;
@@ -186,7 +187,7 @@ test('existing interaction handlers emit one structured event per activation wit
   } finally { analytics.track = original; }
 });
 
-test('the homepage features the approved three projects in order', () => {
+test('the homepage features the approved four projects in order', () => {
   const start = home.indexOf('>Selected work</h2>');
   const end = home.indexOf('>Additional work</h2>');
   assert.ok(start >= 0 && end > start);
@@ -242,10 +243,10 @@ test('editorial project cards remain usable without optional visual evidence', a
 test('public cards use concise evidence-backed summaries and categories without changing status data', async () => {
   const { projects } = await vite.ssrLoadModule('/src/content/projects.js');
   const markup = home.slice(home.indexOf('<section id="projects"'), home.indexOf('<section id="about"'));
-  assert.equal((markup.match(/<article\b/g) ?? []).length, 4);
+  assert.equal((markup.match(/<article\b/g) ?? []).length, 5);
   assert.doesNotMatch(markup, /project-status|>Completed<|>In Progress</);
   const listed = projects.filter(project => project.listed !== false);
-  assert.deepEqual(listed.map(project => project.status), ['Completed', 'Completed', 'In Progress', 'Completed']);
+  assert.deepEqual(listed.map(project => project.status), ['Completed', 'Completed', 'In Progress', 'Completed', 'Completed']);
   for (const project of listed) {
     assert.ok(project.cardSummary && project.cardSummary.split(/\s+/).length < 30);
     assert.ok(markup.includes(project.cardSummary));
@@ -256,7 +257,8 @@ test('public cards use concise evidence-backed summaries and categories without 
   assert.match(listed[0].cardSummary, /Guided.*dimensional views/);
   assert.match(listed[1].cardSummary, /historical Olist.*delivered item value/);
   assert.match(listed[2].cardSummary, /prototype.*Delta.*file-level/);
-  assert.match(listed[3].cardSummary, /investment workflows.*academic team/);
+  assert.match(listed[3].cardSummary, /Historical Toronto.*inspection and finding grains/);
+  assert.match(listed[4].cardSummary, /investment workflows.*academic team/);
 });
 
 test('related projects form complementary public relationships and each case study offers current next actions', async () => {
@@ -770,7 +772,7 @@ test('the résumé action resolves under the Pages base and points to a PDF', as
 });
 
 test('featured case studies render their local media and attribution', async () => {
-  const captions = [/Data With Baraa/, /Year and Category both set to All/, /Proposed architecture/];
+  const captions = [/Data With Baraa/, /Year and Category both set to All/, /Proposed architecture/, /2001–2023 historical archive/];
   for (const [index, [slug, , repo, file]] of featured.entries()) {
     const html = renderToStaticMarkup(resolvePage(`#/projects/${slug}`).content);
     const image = html.match(/<img\b[^>]*>/g)?.find(tag => tag.includes(file));
